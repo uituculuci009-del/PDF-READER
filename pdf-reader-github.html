@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='2' width='18' height='20' rx='2' fill='%23d92d20'/%3E%3Cpath d='M7 17V7h4a3 3 0 0 1 0 6H7' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<title>PDF Reader</title>
+<meta name="description" content="Cititor și editor PDF în browser: bibliotecă, adnotări per pagină, semnătură și exportul documentului întreg. / In-browser PDF reader and editor.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f6fa; --ink:#17202e; --muted:#5b6b80;
+  --line:#d7dee9; --accent:#d92d20; --accent-ink:#ffffff; --accent-soft:#fdecea;
+  --ok:#12805c; --warn:#b54708; --shadow:0 10px 30px rgba(23,32,46,.14);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d1219; --surface:#161e29; --surface2:#1c2635; --ink:#e8eef6; --muted:#9db0c6;
+    --line:#2b3a4e; --accent:#f04438; --accent-soft:#3a1d1a; --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:2.25rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.08rem;letter-spacing:.01em}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;line-height:1.1}
+.spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface2)}
+.seg button{border:0;background:transparent;padding:.35rem .8rem;font-weight:700;color:var(--muted);min-height:2.25rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.btn{
+  display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;padding:.45rem .8rem;font-weight:650;text-decoration:none;color:var(--ink);
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:.3rem .6rem;font-size:.88rem;border-radius:8px}
+.iconbtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;width:2.5rem;height:2.5rem;min-height:2.5rem;
+  border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0;
+}
+.iconbtn:hover{border-color:var(--muted)}
+.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+.iconbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:1rem .8rem 3rem}
+.view[hidden]{display:none}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}
+h2{font-size:1.12rem;margin:1.4rem 0 .6rem}
+.lead{color:var(--muted);margin:.1rem 0 1rem;max-width:65ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.notice{border:1px solid var(--line);background:var(--surface2);border-radius:var(--radius);padding:.8rem 1rem}
+.notice.error{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.notice.ok{border-color:var(--ok)}
+[hidden]{display:none!important}
+
+/* upload */
+.drop{
+  border:2px dashed var(--line);border-radius:var(--radius);background:var(--surface);
+  padding:1.6rem 1rem;text-align:center;transition:border-color .15s,background .15s;
+}
+.drop.drag{border-color:var(--accent);background:var(--accent-soft)}
+.drop .big{font-size:1.08rem;font-weight:750;margin:.4rem 0 .2rem}
+.drop svg.ic{width:40px;height:40px;color:var(--accent);stroke-width:1.6}
+
+/* library */
+.libtools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0 .7rem}
+.searchbox{flex:1;min-width:200px;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 .7rem}
+.searchbox input{flex:1;border:0;background:transparent;min-height:2.5rem;outline:none;min-width:0}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem;display:flex;flex-direction:column;gap:.45rem}
+.doc .thumb{height:120px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--accent)}
+.doc .thumb canvas{max-height:120px;max-width:100%}
+.doc .name{font-weight:750;overflow-wrap:anywhere}
+.doc .meta{color:var(--muted);font-size:.84rem}
+.doc .actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:auto}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+
+/* github steps */
+ol.steps{margin:.4rem 0 .4rem 1.2rem;padding:0}
+ol.steps li{margin:.45rem 0}
+code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:.05rem .35rem;font-size:.9em}
+a{color:var(--accent);font-weight:650}
+
+/* ---------- editor ---------- */
+#editorView{max-width:none;padding:0}
+.toolbar{
+  position:sticky;top:var(--headerH,57px);z-index:35;background:var(--surface);border-bottom:1px solid var(--line);
+  padding:.45rem .6rem;display:flex;flex-direction:column;gap:.45rem;
+}
+.trow{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.trow .sep{width:1px;align-self:stretch;background:var(--line);margin:0 .15rem}
+.toolbtn{
+  display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);
+  background:var(--surface);border-radius:10px;padding:.35rem .55rem;min-width:3.4rem;font-size:.7rem;font-weight:650;color:var(--muted);
+}
+.toolbtn svg.ic{width:19px;height:19px}
+.toolbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.swatches{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.swatch{width:1.9rem;height:1.9rem;min-height:1.9rem;border-radius:50%;border:2px solid var(--line);padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+input[type="color"]{width:2.2rem;height:2.2rem;min-height:2.2rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px}
+input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
+.pagebox{display:inline-flex;align-items:center;gap:.35rem;font-weight:650}
+.pagebox input{width:3.6rem;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-height:2.4rem;padding:.2rem}
+.zoomval{min-width:3.4rem;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#docTitle{font-weight:800;overflow-wrap:anywhere}
+#saveState{font-size:.82rem;color:var(--muted)}
+#saveState.saved{color:var(--ok)}
+
+.stagewrap{background:#3a4453;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+@media (prefers-color-scheme:dark){.stagewrap{background-color:#11161f}}
+#stageScroll{overflow:auto;max-height:calc(100dvh - 210px);min-height:320px;padding:14px}
+#stage{position:relative;margin:0 auto;background:#fff;box-shadow:var(--shadow);width:fit-content}
+#pdfCanvas{display:block}
+#annCanvas{position:absolute;inset:0;display:block}
+#annCanvas.tool-scroll{touch-action:none;cursor:grab}
+#annCanvas.tool-draw{touch-action:none;cursor:crosshair}
+#annCanvas.tool-text{touch-action:none;cursor:text}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.75);color:#17202e;font-weight:700;z-index:3;text-align:center;padding:1rem}
+.spinner{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:0 auto .5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* search results + page grid */
+.panel{border-top:1px solid var(--line);background:var(--surface);padding:.7rem .8rem}
+.panel .results{display:flex;flex-direction:column;gap:.4rem;max-height:240px;overflow:auto;margin-top:.5rem}
+.result{text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:.5rem .7rem;width:100%}
+.result b{color:var(--accent)}
+.thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.7rem;margin-top:.6rem;max-height:50dvh;overflow:auto}
+.thumbcell{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:.4rem;text-align:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.thumbcell canvas{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+.thumbcell.current{border-color:var(--accent);color:var(--accent)}
+
+/* modal */
+.modalback{position:fixed;inset:0;background:rgba(10,15,22,.55);z-index:80;display:grid;place-items:center;padding:1rem}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);max-width:520px;width:100%;padding:1.1rem;max-height:90dvh;overflow:auto}
+.modal h2{margin-top:0}
+.modal textarea,.modal input[type="text"],.modal input[type="password"]{
+  width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:.6rem;min-height:2.6rem;
+}
+.modal .actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1rem}
+#sigPad{width:100%;height:200px;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:16px;font-weight:650;z-index:90;box-shadow:var(--shadow);
+  max-width:min(92vw,480px);text-align:center;
+}
+footer{max-width:1180px;margin:0 auto;padding:0 .8rem 2.5rem;color:var(--muted);font-size:.86rem}
+@media (max-width:640px){
+  #stageScroll{max-height:calc(100dvh - 250px);padding:8px}
+  .toolbtn{min-width:3rem;padding:.3rem .4rem}
+  .brand small{display:none}
+  h1{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">P</span>
+    <span>PDF Reader<small data-i18n="tagline">Cititor &amp; editor PDF în browser</small></span>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" role="group" aria-label="Language / Limbă">
+    <button type="button" id="langRo" aria-pressed="true">RO</button>
+    <button type="button" id="langEn" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="btn primary" id="downloadAppTop">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <span data-i18n="downloadApp">Descarcă pentru GitHub</span>
+  </button>
+</header>
+
+<!-- ============ LIBRARY ============ -->
+<main class="view" id="libraryView">
+  <h1 data-i18n="libTitle">Biblioteca ta PDF</h1>
+  <p class="lead" data-i18n="libLead">Încarcă un PDF, citește-l, desenează și scrie peste pagini, semnează-l și exportă documentul întreg. Totul se procesează local, în browser — fișierele nu sunt trimise pe niciun server.</p>
+
+  <div id="libNotice" class="notice" hidden role="status"></div>
+
+  <div class="drop" id="dropZone" style="margin-top:1rem">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"/></svg>
+    <p class="big" data-i18n="dropTitle">Trage un PDF aici sau alege-l de pe dispozitiv</p>
+    <p class="muted small" data-i18n="dropSub">Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.</p>
+    <div class="row" style="justify-content:center;margin-top:.7rem">
+      <label class="btn primary" for="fileInput" style="min-height:2.5rem">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="choosePdf">Alege PDF</span>
+      </label>
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" class="sr-only" style="position:absolute;opacity:0;width:1px;height:1px">
+      <button type="button" class="btn" id="makeTestDoc" data-i18n="testDoc">Creează document de test</button>
+    </div>
+  </div>
+
+  <div class="libtools">
+    <div class="searchbox">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="libSearch" data-i18n-ph="searchDocs" placeholder="Caută în bibliotecă…" aria-label="Caută în bibliotecă">
+    </div>
+    <span class="muted small" id="libCount"></span>
+  </div>
+  <div class="docgrid" id="docGrid"></div>
+  <div class="empty" id="libEmpty" hidden>
+    <p style="margin:.2rem 0"><strong data-i18n="emptyTitle">Biblioteca este goală</strong></p>
+    <p class="small" style="margin:.2rem 0" data-i18n="emptySub">Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.</p>
+  </div>
+
+  <h2 data-i18n="ghTitle">Cum o pui pe GitHub (manual)</h2>
+  <div class="card">
+    <ol class="steps">
+      <li data-i18n-html="gh1">Apasă <strong>„Descarcă pentru GitHub”</strong> — primești un singur fișier, <code>index.html</code>, care conține toată aplicația.</li>
+      <li data-i18n-html="gh2">Deschide repo-ul tău <a href="https://github.com/uituculuci009-del/PDF-READER" target="_blank" rel="noopener">PDF-READER</a> și apasă <strong>Add file → Upload files</strong>.</li>
+      <li data-i18n-html="gh3">Trage fișierul <code>index.html</code> descărcat. Pentru că are același nume ca cel vechi, GitHub îl înlocuiește.</li>
+      <li data-i18n-html="gh4">Apasă <strong>Commit changes</strong>.</li>
+      <li data-i18n-html="gh5">Dacă pagina nu e activă încă: <strong>Settings → Pages → Build and deployment</strong>, alege <strong>Deploy from a branch</strong>, ramura <code>main</code> și folderul <code>/ (root)</code>, apoi <strong>Save</strong>. Adresa publică apare tot acolo, în Settings → Pages.</li>
+      <li data-i18n-html="gh6">Așteaptă 1–2 minute și reîncarcă pagina publică. Gata — aplicația merge direct din GitHub Pages.</li>
+    </ol>
+    <div class="row" style="margin-top:.8rem">
+      <button type="button" class="btn primary" id="downloadApp2">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span data-i18n="downloadIndex">Descarcă index.html</span>
+      </button>
+      <span class="muted small" data-i18n="ghNote">Pe GitHub, biblioteca se salvează în browserul fiecărui dispozitiv — nu se sincronizează între telefon și calculator. Exportă documentele importante ca să le păstrezi.</span>
+    </div>
+  </div>
+
+  <h2 data-i18n="featTitle">Ce poate face</h2>
+  <div class="card">
+    <ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">
+      <li data-i18n="feat1">Adnotări salvate per pagină — nu se pierd la navigare sau zoom.</li>
+      <li data-i18n="feat2">Exportul salvează documentul întreg, cu paginile originale și textul selectabil, nu doar pagina curentă ca imagine.</li>
+      <li data-i18n="feat3">Creion, marker, radieră, text, dreptunghi, linie și semnătură, cu culori, grosimi și undo/redo.</li>
+      <li data-i18n="feat4">Zoom fit-to-width și pinch, salt la pagină, grilă de pagini și căutare în textul PDF-ului.</li>
+      <li data-i18n="feat5">Mesaje clare pentru fișiere corupte, protejate cu parolă sau prea mari.</li>
+    </ul>
+  </div>
+</main>
+
+<!-- ============ EDITOR ============ -->
+<main class="view" id="editorView" hidden>
+  <div class="toolbar">
+    <div class="trow">
+      <button type="button" class="btn small" id="backBtn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span data-i18n="library">Bibliotecă</span>
+      </button>
+      <span id="docTitle"></span>
+      <span id="saveState" role="status"></span>
+      <div class="spacer"></div>
+      <button type="button" class="btn small" id="shareBtn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+        <span data-i18n="share">Trimite</span>
+      </button>
+      <button type="button" class="btn small primary" id="exportBtn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span data-i18n="exportPdf">Export PDF</span>
+      </button>
+    </div>
+    <div class="trow" role="toolbar" aria-label="Tools">
+      <button type="button" class="toolbtn" data-tool="scroll" aria-pressed="true">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"/></svg>
+        <span data-i18n="toolScroll">Derulare</span></button>
+      <button type="button" class="toolbtn" data-tool="pen" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"/><path d="m12.5 6.5 5 5"/></svg>
+        <span data-i18n="toolPen">Creion</span></button>
+      <button type="button" class="toolbtn" data-tool="highlighter" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-4.5 4.5V20h4.5L13.5 15.5"/><path d="m13 5 6 6-4 4-6-6z"/><path d="M5 22h14"/></svg>
+        <span data-i18n="toolMarker">Marker</span></button>
+      <button type="button" class="toolbtn" data-tool="eraser" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 20-3.5-3.5a1.4 1.4 0 0 1 0-2L14 4l6 6-8.5 8.5"/><path d="M7 20h13"/></svg>
+        <span data-i18n="toolEraser">Radieră</span></button>
+      <button type="button" class="toolbtn" data-tool="text" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16m-3 0h6"/></svg>
+        <span data-i18n="toolText">Text</span></button>
+      <button type="button" class="toolbtn" data-tool="rect" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        <span data-i18n="toolRect">Dreptunghi</span></button>
+      <button type="button" class="toolbtn" data-tool="line" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg>
+        <span data-i18n="toolLine">Linie</span></button>
+      <button type="button" class="toolbtn" data-tool="signature" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-8 5-11 6-11 1.6 0-.6 9 1 9 1.2 0 2.4-6 4-6 1.4 0 1 4 3 4h4"/><path d="M3 21h18"/></svg>
+        <span data-i18n="toolSign">Semnătură</span></button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="iconbtn" id="undoBtn" data-i18n-aria="undo" aria-label="Anulează">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4"/><path d="M4 10h9a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button type="button" class="iconbtn" id="redoBtn" data-i18n-aria="redo" aria-label="Refă">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 4-4 4"/><path d="M20 10h-9a6 6 0 0 0 0 12h3"/></svg></button>
+      <button type="button" class="iconbtn" id="clearPageBtn" data-i18n-aria="clearPage" aria-label="Șterge adnotările paginii">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></button>
+    </div>
+    <div class="trow">
+      <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
+      <input type="color" id="colorPick" value="#d92d20" data-i18n-aria="customColor" aria-label="Culoare personalizată">
+      <label class="small muted" for="thickRange" data-i18n="thickness">Grosime</label>
+      <input type="range" id="thickRange" min="1" max="14" step="1" value="3">
+      <label class="small muted" for="textSizeRange" data-i18n="textSize">Text</label>
+      <input type="range" id="textSizeRange" min="14" max="64" step="2" value="28">
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <span class="zoomval" id="zoomVal">100%</span>
+      <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="btn small" id="zoomFit" data-i18n="fitWidth">Potrivește lățimea</button>
+    </div>
+    <div class="trow">
+      <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <span class="pagebox">
+        <label class="small muted" for="pageInput" data-i18n="page">Pagina</label>
+        <input type="number" id="pageInput" min="1" value="1">
+        <span class="muted" id="pageTotal">/ 1</span>
+      </span>
+      <button type="button" class="iconbtn" id="nextPage" data-i18n-aria="nextPage" aria-label="Pagina următoare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button type="button" class="btn small" id="gridBtn" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+        <span data-i18n="pages">Pagini</span></button>
+      <div class="searchbox" style="flex:1;min-width:180px">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="docSearch" data-i18n-ph="searchInDoc" placeholder="Caută în document…" aria-label="Caută în document">
+      </div>
+      <button type="button" class="btn small" id="docSearchBtn" data-i18n="search">Caută</button>
+    </div>
+  </div>
+
+  <div class="panel" id="gridPanel" hidden>
+    <strong data-i18n="pages">Pagini</strong>
+    <div class="thumbgrid" id="thumbGrid"></div>
+  </div>
+  <div class="panel" id="searchPanel" hidden>
+    <div class="row"><strong data-i18n="searchResults">Rezultate</strong><span class="muted small" id="searchInfo"></span>
+      <div class="spacer"></div>
+      <button type="button" class="btn small ghost" id="searchClose" data-i18n="close">Închide</button></div>
+    <div class="results" id="searchResults"></div>
+  </div>
+
+  <div class="stagewrap">
+    <div id="stageScroll">
+      <div id="stage">
+        <canvas id="pdfCanvas"></canvas>
+        <canvas id="annCanvas" class="tool-scroll"></canvas>
+        <div class="loading" id="stageLoading" hidden><div><div class="spinner"></div><span data-i18n="loading">Se încarcă…</span></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="muted small" style="padding:.6rem .9rem 2rem;margin:0" data-i18n="editorHint">Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete faci pinch-zoom. Adnotările se salvează automat, per pagină, în acest browser.</p>
+</main>
+
+<footer>
+  <p data-i18n="footerNote">PDF Reader rulează complet în browser: documentele și adnotările rămân pe dispozitivul tău. Ștergerea datelor browserului șterge și biblioteca — exportă documentele importante.</p>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+/* Snapshot of the untouched page, used by "Download for GitHub" so the
+   exported file is a clean, standalone copy of this very app. */
+var SELF_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+var MAX_BYTES = 30 * 1024 * 1024;
+var FONT_URL = "https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf";
+var COLORS = ["#d92d20","#175cd3","#12805c","#f79009","#7a5af8","#111111","#ffffff","#ff5c8a"];
+
+/* ---------------- i18n ---------------- */
+var I18N = {
+ro:{tagline:"Cititor & editor PDF în browser",downloadApp:"Descarcă pentru GitHub",downloadIndex:"Descarcă index.html",
+libTitle:"Biblioteca ta PDF",libLead:"Încarcă un PDF, citește-l, desenează și scrie peste pagini, semnează-l și exportă documentul întreg. Totul se procesează local, în browser — fișierele nu sunt trimise pe niciun server.",
+dropTitle:"Trage un PDF aici sau alege-l de pe dispozitiv",dropSub:"Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.",
+choosePdf:"Alege PDF",testDoc:"Creează document de test",searchDocs:"Caută în bibliotecă…",
+emptyTitle:"Biblioteca este goală",emptySub:"Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.",
+ghTitle:"Cum o pui pe GitHub (manual)",
+gh1:"Apasă <strong>„Descarcă pentru GitHub”</strong> — primești un singur fișier, <code>index.html</code>, care conține toată aplicația.",
+gh2:"Deschide repo-ul tău <a href=\"https://github.com/uituculuci009-del/PDF-READER\" target=\"_blank\" rel=\"noopener\">PDF-READER</a> și apasă <strong>Add file → Upload files</strong>.",
+gh3:"Trage fișierul <code>index.html</code> descărcat. Pentru că are același nume ca cel vechi, GitHub îl înlocuiește.",
+gh4:"Apasă <strong>Commit changes</strong>.",
+gh5:"Dacă pagina nu e activă încă: <strong>Settings → Pages → Build and deployment</strong>, alege <strong>Deploy from a branch</strong>, ramura <code>main</code> și folderul <code>/ (root)</code>, apoi <strong>Save</strong>. Adresa publică apare tot acolo, în Settings → Pages.",
+gh6:"Așteaptă 1–2 minute și reîncarcă pagina publică. Gata — aplicația merge direct din GitHub Pages.",
+ghNote:"Pe GitHub, biblioteca se salvează în browserul fiecărui dispozitiv — nu se sincronizează între telefon și calculator. Exportă documentele importante ca să le păstrezi.",
+featTitle:"Ce poate face",
+feat1:"Adnotări salvate per pagină — nu se pierd la navigare sau zoom.",
+feat2:"Exportul salvează documentul întreg, cu paginile originale și textul selectabil, nu doar pagina curentă ca imagine.",
+feat3:"Creion, marker, radieră, text, dreptunghi, linie și semnătură, cu culori, grosimi și undo/redo.",
+feat4:"Zoom fit-to-width și pinch, salt la pagină, grilă de pagini și căutare în textul PDF-ului.",
+feat5:"Mesaje clare pentru fișiere corupte, protejate cu parolă sau prea mari.",
+library:"Bibliotecă",share:"Trimite",exportPdf:"Export PDF",
+toolScroll:"Derulare",toolPen:"Creion",toolMarker:"Marker",toolEraser:"Radieră",toolText:"Text",toolRect:"Dreptunghi",toolLine:"Linie",toolSign:"Semnătură",
+undo:"Anulează",redo:"Refă",clearPage:"Șterge adnotările paginii",customColor:"Culoare personalizată",
+thickness:"Grosime",textSize:"Text",fitWidth:"Potrivește lățimea",prevPage:"Pagina anterioară",nextPage:"Pagina următoare",
+page:"Pagina",pages:"Pagini",searchInDoc:"Caută în document…",search:"Caută",searchResults:"Rezultate",close:"Închide",
+loading:"Se încarcă…",editorHint:"Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete faci pinch-zoom. Adnotările se salvează automat, per pagină, în acest browser.",
+footerNote:"PDF Reader rulează complet în browser: documentele și adnotările rămân pe dispozitivul tău. Ștergerea datelor browserului șterge și biblioteca — exportă documentele importante.",
+open:"Deschide",rename:"Redenumește",del:"Șterge",pagesWord:"pagini",pageWord:"pagină",lastPage:"ultima pagină",updated:"actualizat",
+docsCount:function(n){return n===1?"1 document":n+" documente";},
+noResults:"Niciun document nu se potrivește căutării.",
+errNotPdf:"Fișierul ales nu este un PDF.",errTooBig:"Fișierul depășește 30 MB. Alege un PDF mai mic.",
+errCorrupt:"PDF-ul pare corupt sau nu poate fi citit. Încearcă alt fișier.",
+errPassword:"PDF-ul este protejat cu parolă.",errWrongPassword:"Parola nu este corectă. Mai încearcă o dată.",
+errStorage:"Nu am putut salva în browser (spațiu insuficient?). Exportă documentele importante și șterge din bibliotecă.",
+errLib:"Librăriile PDF nu s-au încărcat. Verifică conexiunea la internet și reîncarcă pagina.",
+added:"Document adăugat în bibliotecă.",deleted:"Document șters.",renamed:"Nume actualizat.",
+saving:"Se salvează…",saved:"Salvat ✓",saveFailed:"Salvarea a eșuat",
+passwordTitle:"PDF protejat cu parolă",passwordSub:"Introdu parola documentului ca să-l deschizi.",passwordPh:"Parola PDF-ului",
+cancel:"Anulează",confirm:"OK",deleteTitle:"Ștergi documentul?",deleteSub:function(n){return "„"+n+"” și adnotările lui vor fi șterse din acest browser.";},
+renameTitle:"Redenumește documentul",namePh:"Numele documentului",
+textTitle:"Text pe pagină",textSub:"Scrie textul, apoi apasă Adaugă. Poți folosi diacritice: ă â î ș ț.",
+textPh:"Scrie aici…",add:"Adaugă",deleteText:"Șterge textul",
+signTitle:"Semnătura ta",signSub:"Desenează semnătura în chenar, apoi apasă Adaugă — va fi pusă unde ai atins pagina.",
+clear:"Curăță",clearPageTitle:"Ștergi adnotările paginii?",clearPageSub:"Toate desenele și textele de pe pagina curentă vor fi șterse. Poți anula cu Undo.",
+exporting:"Se pregătește PDF-ul…",exported:"PDF exportat — documentul întreg, cu adnotări.",
+shareText:function(n){return "Îți trimit documentul „"+n+"” (PDF cu adnotări).";},
+shareFallback:"Trimiterea directă nu e disponibilă aici — PDF-ul s-a descărcat, atașează-l manual.",
+searching:"Se caută…",foundOn:function(n){return n===1?"1 rezultat":n+" rezultate";},
+noFound:"Nimic găsit pentru această căutare.",inAnnotation:"în adnotarea ta",onPage:function(p){return "Pagina "+p;},
+testDocName:"Document de test.pdf",testCreated:"Documentul de test a fost creat și deschis.",
+downloaded:"index.html descărcat — urcă-l în repo-ul PDF-READER (Add file → Upload files).",
+annotCount:function(n){return n===1?"1 adnotare":n+" adnotări";}
+},
+en:{tagline:"In-browser PDF reader & editor",downloadApp:"Download for GitHub",downloadIndex:"Download index.html",
+libTitle:"Your PDF library",libLead:"Upload a PDF, read it, draw and write over its pages, sign it and export the whole document. Everything is processed locally in your browser — files are never sent to a server.",
+dropTitle:"Drop a PDF here or pick one from your device",dropSub:"Maximum 30 MB. The library and annotations are saved in this browser, on this device.",
+choosePdf:"Choose PDF",testDoc:"Create test document",searchDocs:"Search the library…",
+emptyTitle:"The library is empty",emptySub:"Upload your first PDF above, or create the test document to try the tools.",
+ghTitle:"How to put it on GitHub (manually)",
+gh1:"Press <strong>“Download for GitHub”</strong> — you get a single file, <code>index.html</code>, containing the whole app.",
+gh2:"Open your <a href=\"https://github.com/uituculuci009-del/PDF-READER\" target=\"_blank\" rel=\"noopener\">PDF-READER</a> repository and press <strong>Add file → Upload files</strong>.",
+gh3:"Drop in the downloaded <code>index.html</code>. Since it has the same name as the old one, GitHub replaces it.",
+gh4:"Press <strong>Commit changes</strong>.",
+gh5:"If the page is not live yet: <strong>Settings → Pages → Build and deployment</strong>, choose <strong>Deploy from a branch</strong>, branch <code>main</code> and folder <code>/ (root)</code>, then <strong>Save</strong>. The public address is shown there, in Settings → Pages.",
+gh6:"Wait 1–2 minutes and reload the public page. Done — the app runs straight from GitHub Pages.",
+ghNote:"On GitHub, the library is saved in each device's browser — it does not sync between phone and computer. Export important documents to keep them.",
+featTitle:"What it can do",
+feat1:"Annotations saved per page — they survive navigation and zoom.",
+feat2:"Export saves the whole document with the original pages and selectable text, not just the current page as an image.",
+feat3:"Pen, highlighter, eraser, text, rectangle, line and signature, with colors, thicknesses and undo/redo.",
+feat4:"Fit-to-width and pinch zoom, page jump, page grid and search inside the PDF text.",
+feat5:"Clear messages for corrupt, password-protected or oversized files.",
+library:"Library",share:"Send",exportPdf:"Export PDF",
+toolScroll:"Scroll",toolPen:"Pen",toolMarker:"Marker",toolEraser:"Eraser",toolText:"Text",toolRect:"Rectangle",toolLine:"Line",toolSign:"Signature",
+undo:"Undo",redo:"Redo",clearPage:"Clear this page's annotations",customColor:"Custom color",
+thickness:"Thickness",textSize:"Text",fitWidth:"Fit width",prevPage:"Previous page",nextPage:"Next page",
+page:"Page",pages:"Pages",searchInDoc:"Search in document…",search:"Search",searchResults:"Results",close:"Close",
+loading:"Loading…",editorHint:"Tip: the Scroll tool moves the page; pinch with two fingers to zoom. Annotations save automatically, per page, in this browser.",
+footerNote:"PDF Reader runs entirely in your browser: documents and annotations stay on your device. Clearing browser data also clears the library — export important documents.",
+open:"Open",rename:"Rename",del:"Delete",pagesWord:"pages",pageWord:"page",lastPage:"last page",updated:"updated",
+docsCount:function(n){return n===1?"1 document":n+" documents";},
+noResults:"No document matches your search.",
+errNotPdf:"The chosen file is not a PDF.",errTooBig:"The file is over 30 MB. Choose a smaller PDF.",
+errCorrupt:"This PDF looks corrupt or unreadable. Try another file.",
+errPassword:"This PDF is password-protected.",errWrongPassword:"That password is not correct. Try again.",
+errStorage:"Could not save in the browser (out of space?). Export important documents and delete some from the library.",
+errLib:"The PDF libraries did not load. Check your internet connection and reload the page.",
+added:"Document added to the library.",deleted:"Document deleted.",renamed:"Name updated.",
+saving:"Saving…",saved:"Saved ✓",saveFailed:"Saving failed",
+passwordTitle:"Password-protected PDF",passwordSub:"Enter the document password to open it.",passwordPh:"PDF password",
+cancel:"Cancel",confirm:"OK",deleteTitle:"Delete this document?",deleteSub:function(n){return "“"+n+"” and its annotations will be deleted from this browser.";},
+renameTitle:"Rename document",namePh:"Document name",
+textTitle:"Text on page",textSub:"Write the text, then press Add. Diacritics work: ă â î ș ț.",
+textPh:"Write here…",add:"Add",deleteText:"Delete text",
+signTitle:"Your signature",signSub:"Draw your signature in the box, then press Add — it will be placed where you tapped the page.",
+clear:"Clear",clearPageTitle:"Clear this page's annotations?",clearPageSub:"All drawings and texts on the current page will be removed. You can undo this.",
+exporting:"Preparing the PDF…",exported:"PDF exported — the whole document, with annotations.",
+shareText:function(n){return "Sending you the document “"+n+"” (annotated PDF).";},
+shareFallback:"Direct sending is not available here — the PDF was downloaded; attach it manually.",
+searching:"Searching…",foundOn:function(n){return n===1?"1 result":n+" results";},
+noFound:"Nothing found for this search.",inAnnotation:"in your annotation",onPage:function(p){return "Page "+p;},
+testDocName:"Test document.pdf",testCreated:"The test document was created and opened.",
+downloaded:"index.html downloaded — upload it to the PDF-READER repo (Add file → Upload files).",
+annotCount:function(n){return n===1?"1 annotation":n+" annotations";}
+}};
+var lang = "ro";
+try{ var savedLang = localStorage.getItem("pdfReaderLang"); if(savedLang==="en"||savedLang==="ro") lang=savedLang; }catch(e){}
+function t(k){ var v=I18N[lang][k]; return v===undefined?k:v; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+  document.getElementById("langRo").setAttribute("aria-pressed", lang==="ro"?"true":"false");
+  document.getElementById("langEn").setAttribute("aria-pressed", lang==="en"?"true":"false");
+  try{ localStorage.setItem("pdfReaderLang", lang); }catch(e){}
+  if(typeof noticeKeyCurrent!=="undefined"&&noticeKeyCurrent){
+    var nk=noticeKeyCurrent, nd=noticeKindCurrent;
+    noticeKey(nk,nd);
+  }
+  renderLibrary();
+}
+document.getElementById("langRo").addEventListener("click",function(){lang="ro";applyLang();});
+document.getElementById("langEn").addEventListener("click",function(){lang="en";applyLang();});
+
+/* ---------------- helpers ---------------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtSize(b){ if(b<1024) return b+" B"; if(b<1048576) return (b/1024).toFixed(0)+" KB"; return (b/1048576).toFixed(1)+" MB"; }
+function fmtDate(ts){ try{ return new Date(ts).toLocaleDateString(lang==="ro"?"ro-RO":"en-GB",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return ""; } }
+var toastTimer=null;
+function toast(msg){
+  var root=$("toastRoot"); root.innerHTML="";
+  var d=document.createElement("div"); d.className="toast"; d.textContent=msg; root.appendChild(d);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){root.innerHTML="";},4200);
+}
+var noticeKeyCurrent=null, noticeKindCurrent=null;
+function notice(msg,kind){
+  noticeKeyCurrent=null;
+  var n=$("libNotice");
+  if(!msg){n.hidden=true;n.textContent="";return;}
+  n.hidden=false; n.className="notice"+(kind?" "+kind:""); n.textContent=msg;
+}
+function noticeKey(key,kind){
+  notice(t(key),kind);
+  noticeKeyCurrent=key; noticeKindCurrent=kind||null;
+}
+function downloadBlob(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* Generic modal: returns Promise of value or null */
+function openModal(build){
+  return new Promise(function(resolve){
+    var root=$("modalRoot");
+    var back=document.createElement("div"); back.className="modalback";
+    var box=document.createElement("div"); box.className="modal"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true");
+    back.appendChild(box); root.appendChild(back);
+    var done=false;
+    function close(v){ if(done)return; done=true; back.remove(); resolve(v); }
+    back.addEventListener("pointerdown",function(e){ if(e.target===back) close(null); });
+    build(box,close);
+    var first=box.querySelector("textarea,input,button");
+    if(first) setTimeout(function(){first.focus();},30);
+  });
+}
+function confirmModal(title,sub,okLabel){
+  return openModal(function(box,close){
+    box.innerHTML="<h2>"+esc(title)+"</h2><p class='muted'>"+esc(sub)+"</p>"+
+      "<div class='actions'><button type='button' class='btn' data-x='cancel'>"+esc(t("cancel"))+"</button>"+
+      "<button type='button' class='btn primary' data-x='ok'>"+esc(okLabel||t("confirm"))+"</button></div>";
+    box.querySelector("[data-x=cancel]").addEventListener("click",function(){close(false);});
+    box.querySelector("[data-x=ok]").addEventListener("click",function(){close(true);});
+  });
+}
+function inputModal(title,sub,initial,ph,isPassword,okLabel){
+  return openModal(function(box,close){
+    box.innerHTML="<h2>"+esc(title)+"</h2>"+(sub?"<p class='muted'>"+esc(sub)+"</p>":"")+
+      "<input type='"+(isPassword?"password":"text")+"' placeholder='"+esc(ph||"")+"' value='"+esc(initial||"")+"'>"+
+      "<div class='actions'><button type='button' class='btn' data-x='cancel'>"+esc(t("cancel"))+"</button>"+
+      "<button type='button' class='btn primary' data-x='ok'>"+esc(okLabel||t("confirm"))+"</button></div>";
+    var inp=box.querySelector("input");
+    box.querySelector("[data-x=cancel]").addEventListener("click",function(){close(null);});
+    box.querySelector("[data-x=ok]").addEventListener("click",function(){close(inp.value);});
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter") close(inp.value); });
+  });
+}
+
+/* ---------------- IndexedDB library ---------------- */
+var dbPromise=null;
+function db(){
+  if(dbPromise) return dbPromise;
+  dbPromise=new Promise(function(resolve,reject){
+    var req=indexedDB.open("pdf-reader-library",1);
+    req.onupgradeneeded=function(){
+      req.result.createObjectStore("docs",{keyPath:"id"});
+      req.result.createObjectStore("files",{keyPath:"id"});
+    };
+    req.onsuccess=function(){resolve(req.result);};
+    req.onerror=function(){reject(req.error);};
+  });
+  return dbPromise;
+}
+function idb(op,arg,storeName){
+  return db().then(function(database){
+    return new Promise(function(resolve,reject){
+      var tx=database.transaction(storeName||"docs", op==="getAll"||op==="get" ? "readonly":"readwrite");
+      var store=tx.objectStore(storeName||"docs");
+      var req = op==="getAll"?store.getAll():op==="get"?store.get(arg):op==="put"?store.put(arg):store.delete(arg);
+      req.onsuccess=function(){resolve(req.result);};
+      req.onerror=function(){reject(req.error);};
+    });
+  });
+}
+var library=[]; /* metadata + annotations, without bytes */
+function stripBytes(rec){ var c={}; for(var k in rec){ if(k!=="bytes") c[k]=rec[k]; } return c; }
+function loadLibrary(){
+  return idb("getAll").then(function(all){
+    library=(all||[]).map(stripBytes).sort(function(a,b){return b.updatedAt-a.updatedAt;});
+    renderLibrary();
+  }).catch(function(){ noticeKey("errStorage","error"); });
+}
+function annotTotal(doc){
+  var n=0, a=doc.annotations||{};
+  for(var p in a) n+=a[p].length;
+  return n;
+}
+function renderLibrary(){
+  var grid=$("docGrid"); if(!grid) return;
+  var q=($("libSearch").value||"").trim().toLowerCase();
+  var docs=library.filter(function(d){ return !q || d.name.toLowerCase().indexOf(q)>=0; });
+  $("libCount").textContent=t("docsCount")(library.length);
+  $("libEmpty").hidden = library.length!==0;
+  grid.innerHTML="";
+  if(library.length && !docs.length){
+    grid.innerHTML="<p class='muted'>"+esc(t("noResults"))+"</p>"; return;
+  }
+  docs.forEach(function(doc){
+    var card=document.createElement("article"); card.className="doc";
+    var ann=annotTotal(doc);
+    card.innerHTML=
+      "<div class='thumb' aria-hidden='true'><svg class='ic' viewBox='0 0 24 24' style='width:44px;height:44px;stroke-width:1.4'><path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5'/></svg></div>"+
+      "<div class='name'>"+esc(doc.name)+"</div>"+
+      "<div class='meta'>"+doc.pageCount+" "+esc(doc.pageCount===1?t("pageWord"):t("pagesWord"))+" · "+fmtSize(doc.size)+
+      (ann?" · "+esc(t("annotCount")(ann)):"")+"<br>"+esc(t("lastPage"))+" "+(doc.lastPage||1)+" · "+esc(t("updated"))+" "+fmtDate(doc.updatedAt)+"</div>"+
+      "<div class='actions'>"+
+      "<button type='button' class='btn small primary' data-act='open'>"+esc(t("open"))+"</button>"+
+      "<button type='button' class='btn small' data-act='rename'>"+esc(t("rename"))+"</button>"+
+      "<button type='button' class='btn small' data-act='delete'>"+esc(t("del"))+"</button></div>";
+    card.querySelector("[data-act=open]").addEventListener("click",function(){ openDocument(doc.id); });
+    card.querySelector("[data-act=rename]").addEventListener("click",function(){ renameDocument(doc); });
+    card.querySelector("[data-act=delete]").addEventListener("click",function(){ deleteDocument(doc); });
+    grid.appendChild(card);
+    renderThumb(doc, card.querySelector(".thumb"));
+  });
+}
+var thumbCache={};
+function renderThumb(doc,holder){
+  if(thumbCache[doc.id]){ holder.innerHTML=""; holder.appendChild(thumbCache[doc.id].cloneNode()); return; }
+  if(!window.pdfjsLib) return;
+  idb("get",doc.id,"files").then(function(rec){
+    if(!rec||!rec.bytes) return;
+    return pdfjsLib.getDocument({data:new Uint8Array(rec.bytes.slice(0))}).promise.then(function(pdf){
+      return pdf.getPage(1).then(function(page){
+        var vp=page.getViewport({scale:1});
+        var scale=Math.min(220/vp.width, 160/vp.height);
+        var v2=page.getViewport({scale:scale});
+        var c=document.createElement("canvas"); c.width=v2.width; c.height=v2.height;
+        return page.render({canvasContext:c.getContext("2d"),viewport:v2}).promise.then(function(){
+          thumbCache[doc.id]=c;
+          if(holder.isConnected){ holder.innerHTML=""; holder.appendChild(c); }
+          pdf.destroy();
+        });
+      });
+    });
+  }).catch(function(){});
+}
+function renameDocument(doc){
+  inputModal(t("renameTitle"),"",doc.name,t("namePh")).then(function(v){
+    if(v===null) return;
+    v=v.trim(); if(!v) return;
+    if(!/\.pdf$/i.test(v)) v+=".pdf";
+    idb("get",doc.id).then(function(rec){
+      rec.name=v; rec.updatedAt=Date.now();
+      return idb("put",rec);
+    }).then(function(){
+      doc.name=v; doc.updatedAt=Date.now(); renderLibrary(); toast(t("renamed"));
+    }).catch(function(){ toast(t("errStorage")); });
+  });
+}
+function deleteDocument(doc){
+  confirmModal(t("deleteTitle"),t("deleteSub")(doc.name),t("del")).then(function(ok){
+    if(!ok) return;
+    Promise.all([idb("delete",doc.id),idb("delete",doc.id,"files")]).then(function(){
+      library=library.filter(function(d){return d.id!==doc.id;});
+      delete thumbCache[doc.id];
+      renderLibrary(); toast(t("deleted"));
+    }).catch(function(){ toast(t("errStorage")); });
+  });
+}
+
+/* ---------------- adding documents ---------------- */
+function pdfjsReady(){
+  if(!window.pdfjsLib) return false;
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  return true;
+}
+/* Opens bytes with pdf.js, asking for a password when needed.
+   Resolves {pdf, password} or rejects with {code}. */
+function loadPdfWithPassword(bytes){
+  return new Promise(function(resolve,reject){
+    if(!pdfjsReady()){ reject({code:"lib"}); return; }
+    var task=pdfjsLib.getDocument({data:new Uint8Array(bytes.slice(0))});
+    var usedPassword=null, firstTry=true;
+    task.onPassword=function(updatePassword,reason){
+      var wrong = !firstTry;
+      firstTry=false;
+      inputModal(t("passwordTitle"), wrong?t("errWrongPassword"):t("passwordSub"),"",t("passwordPh"),true,t("open"))
+        .then(function(pw){
+          if(pw===null){ try{task.destroy();}catch(e){} reject({code:"password-cancel"}); return; }
+          usedPassword=pw; updatePassword(pw);
+        });
+    };
+    task.promise.then(function(pdf){ resolve({pdf:pdf,password:usedPassword}); })
+      .catch(function(err){
+        var name=(err&&err.name)||"";
+        if(name==="PasswordException") reject({code:"password"});
+        else reject({code:"corrupt",err:err});
+      });
+  });
+}
+function addDocument(name,bytes){
+  return loadPdfWithPassword(bytes).then(function(res){
+    var now=Date.now();
+    var rec={ id:uid(), name:name, size:bytes.byteLength, pageCount:res.pdf.numPages,
+      lastPage:1, annotations:{}, createdAt:now, updatedAt:now, bytes:bytes };
+    var pdf=res.pdf;
+    return idb("put",{id:rec.id,bytes:bytes},"files").then(function(){
+      return idb("put",stripBytes(rec));
+    }).then(function(){
+      library.unshift(stripBytes(rec)); renderLibrary();
+      noticeKey("added","ok");
+      return {rec:rec,pdf:pdf};
+    });
+  });
+}
+function handleFile(file){
+  if(!file) return;
+  notice("");
+  var isPdf=/\.pdf$/i.test(file.name)||file.type==="application/pdf";
+  if(!isPdf){ noticeKey("errNotPdf","error"); return; }
+  if(file.size>MAX_BYTES){ noticeKey("errTooBig","error"); return; }
+  file.arrayBuffer().then(function(buf){
+    return addDocument(file.name,buf);
+  }).then(function(r){
+    openEditor(r.rec,r.pdf);
+  }).catch(function(e){
+    if(e&&e.code==="lib") noticeKey("errLib","error");
+    else if(e&&e.code==="password-cancel") noticeKey("errPassword","error");
+    else if(e&&e.code==="password") noticeKey("errPassword","error");
+    else if(e&&e.name==="QuotaExceededError") noticeKey("errStorage","error");
+    else noticeKey("errCorrupt","error");
+  });
+}
+$("fileInput").addEventListener("change",function(e){
+  handleFile(e.target.files[0]); e.target.value="";
+});
+var drop=$("dropZone");
+["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");}); });
+["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");}); });
+drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  handleFile(f);
+});
+
+/* Test document, generated on the spot with pdf-lib */
+$("makeTestDoc").addEventListener("click",function(){
+  if(!window.PDFLib){ noticeKey("errLib","error"); return; }
+  noticeKey("loading");
+  makeTestPdf().then(function(bytes){
+    return addDocument(t("testDocName"),bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+  }).then(function(r){
+    notice(""); toast(t("testCreated")); openEditor(r.rec,r.pdf);
+  }).catch(function(){ noticeKey("errCorrupt","error"); });
+});
+function makeTestPdf(){
+  var P=window.PDFLib;
+  return P.PDFDocument.create().then(function(doc){
+    var fontP;
+    if(window.fontkit){
+      doc.registerFontkit(window.fontkit);
+      fontP=fetch(FONT_URL).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function(b){ return doc.embedFont(b,{subset:true}); })
+        .catch(function(){ return doc.embedFont(P.StandardFonts.Helvetica); });
+    }else fontP=doc.embedFont(P.StandardFonts.Helvetica);
+    return fontP.then(function(font){
+      var ink=P.rgb(0.09,0.13,0.18), red=P.rgb(0.85,0.18,0.13), grey=P.rgb(0.36,0.42,0.5);
+      var lines1=[
+        ["Document de test — PDF Reader",22,red],
+        ["",12,ink],
+        ["Acesta este un document generat de aplicație, ca să poți încerca",12,ink],
+        ["instrumentele fără să încarci un fișier propriu.",12,ink],
+        ["",12,ink],
+        ["Încearcă:",14,ink],
+        ["•  Creionul și markerul — desenează peste această pagină.",12,ink],
+        ["•  Textul — atinge pagina și scrie, inclusiv ă â î ș ț.",12,ink],
+        ["•  Semnătura — atinge unde vrei s-o pui și deseneaz-o.",12,ink],
+        ["•  Treci la pagina 2 și revino: adnotările rămân salvate.",12,ink],
+        ["•  Export PDF — primești documentul întreg, cu adnotări.",12,ink],
+        ["",12,ink],
+        ["This is a generated test document. Draw, write, sign,",12,grey],
+        ["switch pages and come back — annotations stay saved.",12,grey]
+      ];
+      var p1=doc.addPage([595,842]);
+      var y=760;
+      lines1.forEach(function(l){ if(l[0]) p1.drawText(l[0],{x:56,y:y,size:l[1],font:font,color:l[2]}); y-=l[1]+14; });
+      var p2=doc.addPage([595,842]);
+      y=760;
+      [["Pagina a doua",22,red],["",12,ink],
+       ["Dacă adnotările de pe prima pagină sunt încă acolo când revii,",12,ink],
+       ["salvarea per pagină funcționează.",12,ink],["",12,ink],
+       ["Semnează mai jos:",12,ink]].forEach(function(l){
+        if(l[0]) p2.drawText(l[0],{x:56,y:y,size:l[1],font:font,color:l[2]}); y-=l[1]+14;
+      });
+      p2.drawLine({start:{x:56,y:y-60},end:{x:320,y:y-60},thickness:1,color:grey});
+      return doc.save();
+    });
+  });
+}
+
+/* ---------------- download this app for GitHub ---------------- */
+function downloadApp(){
+  downloadBlob(new Blob([SELF_HTML],{type:"text/html;charset=utf-8"}),"index.html");
+  toast(t("downloaded"));
+}
+$("downloadAppTop").addEventListener("click",downloadApp);
+$("downloadApp2").addEventListener("click",downloadApp);
+$("libSearch").addEventListener("input",renderLibrary);
+
+/* ---------------- editor state ---------------- */
+var cur=null;        /* current record (with bytes) */
+var pdfDoc=null;     /* pdf.js document */
+var pageNum=1, pageCount=1;
+var zoom=1;          /* relative to fit-width */
+var tool="scroll", color="#d92d20", thickness=3, textSize=28;
+var pagePt={w:595,h:842};
+var cssW=0, cssH=0;
+var undoStack=[], redoStack=[];
+var renderTask=null, renderSeq=0;
+var saveTimer=null;
+
+function pageAnns(p){ 
+  if(!cur.annotations[p]) cur.annotations[p]=[];
+  return cur.annotations[p];
+}
+function setSaveState(txt,ok){
+  var el=$("saveState"); el.textContent=txt||"";
+  el.className=ok?"saved":"";
+}
+function scheduleSave(){
+  setSaveState(t("saving"));
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveCurrent,450);
+}
+function saveCurrent(){
+  if(!cur) return Promise.resolve();
+  cur.updatedAt=Date.now(); cur.lastPage=pageNum;
+  return idb("put",stripBytes(cur)).then(function(){
+    setSaveState(t("saved"),true);
+    var meta=library.filter(function(d){return d.id===cur.id;})[0];
+    if(meta){ var s=stripBytes(cur); for(var k in s) meta[k]=s[k]; }
+  }).catch(function(){ setSaveState(t("saveFailed")); toast(t("errStorage")); });
+}
+function pushHistory(){
+  undoStack.push(JSON.stringify(cur.annotations));
+  if(undoStack.length>60) undoStack.shift();
+  redoStack.length=0;
+  updateUndoBtns();
+}
+function updateUndoBtns(){
+  $("undoBtn").disabled=!undoStack.length;
+  $("redoBtn").disabled=!redoStack.length;
+}
+$("undoBtn").addEventListener("click",function(){
+  if(!undoStack.length) return;
+  redoStack.push(JSON.stringify(cur.annotations));
+  cur.annotations=JSON.parse(undoStack.pop());
+  updateUndoBtns(); drawAnnotations(); scheduleSave();
+});
+$("redoBtn").addEventListener("click",function(){
+  if(!redoStack.length) return;
+  undoStack.push(JSON.stringify(cur.annotations));
+  cur.annotations=JSON.parse(redoStack.pop());
+  updateUndoBtns(); drawAnnotations(); scheduleSave();
+});
+$("clearPageBtn").addEventListener("click",function(){
+  if(!pageAnns(pageNum).length) return;
+  confirmModal(t("clearPageTitle"),t("clearPageSub"),t("del")).then(function(ok){
+    if(!ok) return;
+    pushHistory(); cur.annotations[pageNum]=[];
+    drawAnnotations(); scheduleSave();
+  });
+});
+
+/* tools + colors */
+document.querySelectorAll("[data-tool]").forEach(function(btn){
+  btn.addEventListener("click",function(){ setTool(btn.getAttribute("data-tool")); });
+});
+function setTool(next){
+  tool=next;
+  document.querySelectorAll("[data-tool]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-tool")===tool?"true":"false");
+  });
+  var c=$("annCanvas");
+  c.className = tool==="scroll" ? "tool-scroll" : tool==="text" ? "tool-text" : "tool-draw";
+}
+var sw=$("swatches");
+COLORS.forEach(function(c){
+  var b=document.createElement("button");
+  b.type="button"; b.className="swatch"; b.style.background=c;
+  b.setAttribute("aria-label",c);
+  b.setAttribute("aria-pressed", c===color?"true":"false");
+  b.addEventListener("click",function(){ setColor(c); });
+  sw.appendChild(b);
+});
+function setColor(c){
+  color=c; $("colorPick").value=c;
+  sw.querySelectorAll(".swatch").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("aria-label")===c?"true":"false");
+  });
+}
+$("colorPick").addEventListener("input",function(e){ setColor(e.target.value); });
+$("thickRange").addEventListener("input",function(e){ thickness=+e.target.value; });
+$("textSizeRange").addEventListener("input",function(e){ textSize=+e.target.value; });
+
+/* open / close */
+function openDocument(id){
+  Promise.all([idb("get",id),idb("get",id,"files")]).then(function(pair){
+    var rec=pair[0];
+    if(!rec||!pair[1]){ toast(t("errCorrupt")); return; }
+    rec.bytes=pair[1].bytes;
+    noticeKey("loading");
+    return loadPdfWithPassword(rec.bytes).then(function(res){
+      notice(""); openEditor(rec,res.pdf);
+    });
+  }).catch(function(e){
+    if(e&&e.code==="lib") noticeKey("errLib","error");
+    else if(e&&(e.code==="password"||e.code==="password-cancel")) noticeKey("errPassword","error");
+    else noticeKey("errCorrupt","error");
+  });
+}
+function openEditor(rec,pdf){
+  cur=rec; if(!cur.annotations) cur.annotations={};
+  pdfDoc=pdf; pageCount=pdf.numPages;
+  pageNum=Math.min(Math.max(1,cur.lastPage||1),pageCount);
+  zoom=1; undoStack=[]; redoStack=[]; updateUndoBtns();
+  setTool("scroll");
+  $("docTitle").textContent=cur.name;
+  $("pageTotal").textContent="/ "+pageCount;
+  $("gridPanel").hidden=true; $("gridBtn").setAttribute("aria-pressed","false");
+  $("searchPanel").hidden=true; $("docSearch").value="";
+  setSaveState("");
+  $("libraryView").hidden=true; $("editorView").hidden=false;
+  window.scrollTo(0,0);
+  renderPage();
+}
+$("backBtn").addEventListener("click",function(){
+  saveCurrent().then(function(){
+    if(pdfDoc){ try{pdfDoc.destroy();}catch(e){} }
+    pdfDoc=null; cur=null;
+    $("editorView").hidden=true; $("libraryView").hidden=false;
+    loadLibrary();
+  });
+});
+
+/* ---------------- page rendering ---------------- */
+function fitScale(){
+  var sc=$("stageScroll");
+  var avail=Math.max(280, sc.clientWidth-28);
+  return avail/pagePt.w;
+}
+function layoutStage(){
+  var scale=fitScale()*zoom;
+  cssW=Math.round(pagePt.w*scale); cssH=Math.round(pagePt.h*scale);
+  var stage=$("stage");
+  stage.style.width=cssW+"px"; stage.style.height=cssH+"px";
+  var fits=cssW<=$("stageScroll").clientWidth-28;
+  stage.style.marginLeft=fits?"auto":"0";
+  stage.style.marginRight=fits?"auto":"0";
+  ["pdfCanvas","annCanvas"].forEach(function(id){
+    var c=$(id); c.style.width=cssW+"px"; c.style.height=cssH+"px";
+  });
+  $("zoomVal").textContent=Math.round(zoom*100)+"%";
+}
+function renderPage(){
+  if(!pdfDoc) return;
+  var seq=++renderSeq;
+  $("stageLoading").hidden=false;
+  $("pageInput").value=pageNum;
+  $("prevPage").disabled=pageNum<=1;
+  $("nextPage").disabled=pageNum>=pageCount;
+  if(renderTask){ try{renderTask.cancel();}catch(e){} renderTask=null; }
+  pdfDoc.getPage(pageNum).then(function(page){
+    if(seq!==renderSeq) return;
+    var vp=page.getViewport({scale:1});
+    pagePt={w:vp.width,h:vp.height};
+    layoutStage();
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    var pxW=Math.min(Math.round(cssW*dpr),2600);
+    var scale=pxW/pagePt.w;
+    var viewport=page.getViewport({scale:scale});
+    var pc=$("pdfCanvas"), ac=$("annCanvas");
+    pc.width=Math.round(viewport.width); pc.height=Math.round(viewport.height);
+    ac.width=pc.width; ac.height=pc.height;
+    drawAnnotations();
+    renderTask=page.render({canvasContext:pc.getContext("2d"),viewport:viewport});
+    return renderTask.promise.then(function(){
+      if(seq===renderSeq) $("stageLoading").hidden=true;
+    });
+  }).catch(function(err){
+    if(err&&err.name==="RenderingCancelledException") return;
+    if(seq===renderSeq){ $("stageLoading").hidden=true; toast(t("errCorrupt")); }
+  });
+  scheduleSave();
+}
+function goToPage(n){
+  n=Math.min(Math.max(1,Math.round(n)||1),pageCount);
+  if(n===pageNum){ renderPage(); return; }
+  pageNum=n;
+  $("stageScroll").scrollTop=0; $("stageScroll").scrollLeft=0;
+  renderPage();
+  markCurrentThumb();
+}
+$("prevPage").addEventListener("click",function(){ goToPage(pageNum-1); });
+$("nextPage").addEventListener("click",function(){ goToPage(pageNum+1); });
+$("pageInput").addEventListener("change",function(e){ goToPage(+e.target.value); });
+$("pageInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ goToPage(+e.target.value); e.target.blur(); } });
+document.addEventListener("keydown",function(e){
+  if($("editorView").hidden) return;
+  var tag=(e.target&&e.target.tagName)||"";
+  if(tag==="INPUT"||tag==="TEXTAREA") return;
+  if(e.key==="ArrowLeft"||e.key==="PageUp") goToPage(pageNum-1);
+  else if(e.key==="ArrowRight"||e.key==="PageDown") goToPage(pageNum+1);
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){ e.preventDefault(); $("undoBtn").click(); }
+  else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.key.toLowerCase()==="z"&&e.shiftKey))){ e.preventDefault(); $("redoBtn").click(); }
+});
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+  if($("editorView").hidden||!pdfDoc) return;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(renderPage,220);
+});
+
+/* zoom */
+function setZoom(z,center){
+  zoom=Math.min(4,Math.max(0.4,z));
+  layoutStage(); drawAnnotations();
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(renderPage,160);
+}
+$("zoomIn").addEventListener("click",function(){ setZoom(zoom*1.25); });
+$("zoomOut").addEventListener("click",function(){ setZoom(zoom/1.25); });
+$("zoomFit").addEventListener("click",function(){ setZoom(1); $("stageScroll").scrollLeft=0; });
+
+/* ---------------- annotation drawing ---------------- */
+function hexRgb(hex){
+  var h=hex.replace("#","");
+  if(h.length===3) h=h.split("").map(function(c){return c+c;}).join("");
+  var n=parseInt(h,16);
+  return {r:((n>>16)&255)/255,g:((n>>8)&255)/255,b:(n&255)/255};
+}
+var imgCache={};
+function drawAnnotations(preview){
+  var ac=$("annCanvas"); if(!ac.width) return;
+  var ctx=ac.getContext("2d");
+  ctx.clearRect(0,0,ac.width,ac.height);
+  var sx=ac.width, sy=ac.height;
+  var list=pageAnns(pageNum).slice();
+  if(preview) list.push(preview);
+  list.forEach(function(a){ drawOne(ctx,a,sx,sy); });
+}
+function drawOne(ctx,a,sx,sy){
+  ctx.save();
+  ctx.strokeStyle=a.color||"#d92d20";
+  ctx.fillStyle=a.color||"#d92d20";
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  if(a.type==="stroke"){
+    ctx.globalAlpha=a.opacity==null?1:a.opacity;
+    ctx.lineWidth=Math.max(1,(a.width||0.004)*sx);
+    ctx.beginPath();
+    a.points.forEach(function(p,i){
+      if(i===0) ctx.moveTo(p[0]*sx,p[1]*sy); else ctx.lineTo(p[0]*sx,p[1]*sy);
+    });
+    if(a.points.length===1) ctx.lineTo(a.points[0][0]*sx+0.1,a.points[0][1]*sy+0.1);
+    ctx.stroke();
+  }else if(a.type==="rect"){
+    ctx.lineWidth=Math.max(1,(a.width||0.004)*sx);
+    ctx.strokeRect(a.x*sx,a.y*sy,a.w*sx,a.h*sy);
+  }else if(a.type==="line"){
+    ctx.lineWidth=Math.max(1,(a.width||0.004)*sx);
+    ctx.beginPath(); ctx.moveTo(a.x1*sx,a.y1*sy); ctx.lineTo(a.x2*sx,a.y2*sy); ctx.stroke();
+  }else if(a.type==="text"){
+    var fs=(a.size||0.035)*sx;
+    ctx.font="600 "+fs+"px 'Segoe UI',system-ui,sans-serif";
+    ctx.textBaseline="top";
+    String(a.text).split("\n").forEach(function(line,i){
+      ctx.fillText(line,a.x*sx,a.y*sy+i*fs*1.25);
+    });
+  }else if(a.type==="image"){
+    var img=imgCache[a.id];
+    if(!img){
+      img=new Image();
+      img.onload=function(){ drawAnnotations(); };
+      img.src=a.dataUrl; imgCache[a.id]=img;
+    }
+    if(img.complete&&img.naturalWidth) ctx.drawImage(img,a.x*sx,a.y*sy,a.w*sx,a.h*sy);
+  }
+  ctx.restore();
+}
+
+/* pointer interaction: draw / erase / text / signature / pinch */
+var pointers=new Map();
+var gesture=null; /* {kind, ann, start, moved, historyPushed} */
+var pinch=null;
+function posNorm(e){
+  var r=$("annCanvas").getBoundingClientRect();
+  return { x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),
+           y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)) };
+}
+function annWidthNorm(){
+  var base=thickness/900; /* relative to page width */
+  return tool==="highlighter" ? base*3.2 : base;
+}
+var annCanvas=$("annCanvas");
+annCanvas.addEventListener("pointerdown",function(e){
+  if(!cur) return;
+  annCanvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    var pts=Array.from(pointers.values());
+    pinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:zoom};
+    gesture=null; drawAnnotations();
+    return;
+  }
+  if(pointers.size>2) return;
+  if(tool==="scroll"){
+    var sc=$("stageScroll");
+    gesture={kind:"pan",cx:e.clientX,cy:e.clientY,sl:sc.scrollLeft,st:sc.scrollTop};
+    return;
+  }
+  var p=posNorm(e);
+  if(tool==="pen"||tool==="highlighter"){
+    gesture={kind:"stroke",ann:{id:uid(),type:"stroke",color:color,width:annWidthNorm(),
+      opacity:tool==="highlighter"?0.35:1,points:[[p.x,p.y]]}};
+  }else if(tool==="rect"){
+    gesture={kind:"rect",start:p,ann:{id:uid(),type:"rect",color:color,width:annWidthNorm(),x:p.x,y:p.y,w:0,h:0}};
+  }else if(tool==="line"){
+    gesture={kind:"line",start:p,ann:{id:uid(),type:"line",color:color,width:annWidthNorm(),x1:p.x,y1:p.y,x2:p.x,y2:p.y}};
+  }else if(tool==="eraser"){
+    gesture={kind:"erase",historyPushed:false};
+    eraseAt(p);
+  }else if(tool==="text"){
+    gesture={kind:"tap",start:p};
+  }else if(tool==="signature"){
+    gesture={kind:"tap",start:p};
+  }
+});
+annCanvas.addEventListener("pointermove",function(e){
+  if(pointers.has(e.pointerId)) pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size>=2){
+    var pts=Array.from(pointers.values());
+    var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(pinch.dist>0) setZoom(pinch.zoom*d/pinch.dist);
+    return;
+  }
+  if(!gesture) return;
+  if(gesture.kind==="pan"){
+    var sc2=$("stageScroll");
+    sc2.scrollLeft=gesture.sl-(e.clientX-gesture.cx);
+    sc2.scrollTop=gesture.st-(e.clientY-gesture.cy);
+    return;
+  }
+  var p=posNorm(e);
+  if(gesture.kind==="stroke"){
+    var pts2=gesture.ann.points, last=pts2[pts2.length-1];
+    if(Math.hypot(p.x-last[0],p.y-last[1])>0.0015){
+      pts2.push([p.x,p.y]); drawAnnotations(gesture.ann);
+    }
+  }else if(gesture.kind==="rect"){
+    gesture.ann.x=Math.min(gesture.start.x,p.x); gesture.ann.y=Math.min(gesture.start.y,p.y);
+    gesture.ann.w=Math.abs(p.x-gesture.start.x); gesture.ann.h=Math.abs(p.y-gesture.start.y);
+    drawAnnotations(gesture.ann);
+  }else if(gesture.kind==="line"){
+    gesture.ann.x2=p.x; gesture.ann.y2=p.y;
+    drawAnnotations(gesture.ann);
+  }else if(gesture.kind==="erase"){
+    eraseAt(p);
+  }
+});
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size<2) pinch=null;
+  if(!gesture||pointers.size>0) return;
+  var g=gesture; gesture=null;
+  if(g.kind==="stroke"||g.kind==="rect"||g.kind==="line"){
+    var tiny = g.kind==="rect" && (g.ann.w<0.004||g.ann.h<0.004);
+    if(!tiny){
+      pushHistory(); pageAnns(pageNum).push(g.ann);
+      drawAnnotations(); scheduleSave();
+    }else drawAnnotations();
+  }else if(g.kind==="erase"){
+    if(g.historyPushed) scheduleSave();
+    drawAnnotations();
+  }else if(g.kind==="tap"){
+    if(tool==="text") editTextAt(g.start);
+    else if(tool==="signature") signatureAt(g.start);
+  }
+}
+annCanvas.addEventListener("pointerup",endPointer);
+annCanvas.addEventListener("pointercancel",endPointer);
+
+/* eraser: removes whole annotations it touches */
+function distToSegment(px,py,x1,y1,x2,y2){
+  var dx=x2-x1, dy=y2-y1, l2=dx*dx+dy*dy;
+  var tt=l2?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/l2)):0;
+  return Math.hypot(px-(x1+tt*dx),py-(y1+tt*dy));
+}
+function annHit(a,p){
+  var aspect=pagePt.w/pagePt.h;
+  var px=p.x*aspect, py=p.y, R=0.022;
+  if(a.type==="stroke"){
+    for(var i=0;i<a.points.length;i++){
+      var q=a.points[i];
+      if(Math.hypot(px-q[0]*aspect,py-q[1])<R+(a.width||0.004)*aspect/2) return true;
+      if(i>0){ var q0=a.points[i-1];
+        if(distToSegment(px,py,q0[0]*aspect,q0[1],q[0]*aspect,q[1])<R) return true; }
+    }
+    return false;
+  }
+  if(a.type==="line") return distToSegment(px,py,a.x1*aspect,a.y1,a.x2*aspect,a.y2)<R;
+  if(a.type==="rect"){
+    var inX=p.x>=a.x-R/aspect&&p.x<=a.x+a.w+R/aspect, inY=p.y>=a.y-R&&p.y<=a.y+a.h+R;
+    var nearEdge=Math.abs(p.x-a.x)<R/aspect||Math.abs(p.x-(a.x+a.w))<R/aspect||
+                 Math.abs(p.y-a.y)<R||Math.abs(p.y-(a.y+a.h))<R;
+    return inX&&inY&&nearEdge;
+  }
+  if(a.type==="text"){
+    var fs=a.size||0.035;
+    var lines=String(a.text).split("\n");
+    var w=Math.max.apply(null,lines.map(function(l){return l.length;}))*fs*0.55;
+    var h=lines.length*fs*1.25*(pagePt.w/pagePt.h);
+    return p.x>=a.x-0.01&&p.x<=a.x+w+0.01&&p.y>=a.y-0.01&&p.y<=a.y+h+0.01;
+  }
+  if(a.type==="image"){
+    return p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h;
+  }
+  return false;
+}
+function eraseAt(p){
+  var list=pageAnns(pageNum);
+  var kept=list.filter(function(a){ return !annHit(a,p); });
+  if(kept.length!==list.length){
+    if(gesture&&!gesture.historyPushed){ pushHistory(); gesture.historyPushed=true; }
+    cur.annotations[pageNum]=kept;
+    drawAnnotations();
+  }
+}
+
+/* text annotations */
+function editTextAt(p){
+  var existing=null;
+  var list=pageAnns(pageNum);
+  for(var i=list.length-1;i>=0;i--){
+    if(list[i].type==="text"&&annHit(list[i],p)){ existing=list[i]; break; }
+  }
+  openModal(function(box,close){
+    box.innerHTML="<h2>"+esc(t("textTitle"))+"</h2><p class='muted small'>"+esc(t("textSub"))+"</p>"+
+      "<textarea rows='3' placeholder='"+esc(t("textPh"))+"'>"+esc(existing?existing.text:"")+"</textarea>"+
+      "<div class='actions'>"+
+      (existing?"<button type='button' class='btn' data-x='del'>"+esc(t("deleteText"))+"</button>":"")+
+      "<button type='button' class='btn' data-x='cancel'>"+esc(t("cancel"))+"</button>"+
+      "<button type='button' class='btn primary' data-x='ok'>"+esc(t("add"))+"</button></div>";
+    var ta=box.querySelector("textarea");
+    box.querySelector("[data-x=cancel]").addEventListener("click",function(){close(null);});
+    var del=box.querySelector("[data-x=del]");
+    if(del) del.addEventListener("click",function(){close({del:true});});
+    box.querySelector("[data-x=ok]").addEventListener("click",function(){close({text:ta.value});});
+  }).then(function(res){
+    if(!res) return;
+    pushHistory();
+    if(res.del){
+      cur.annotations[pageNum]=pageAnns(pageNum).filter(function(a){return a!==existing;});
+    }else{
+      var txt=res.text.trim();
+      if(!txt){ undoStack.pop(); updateUndoBtns(); return; }
+      if(existing){ existing.text=txt; existing.color=color; existing.size=textSize/800; }
+      else pageAnns(pageNum).push({id:uid(),type:"text",x:p.x,y:p.y,text:txt,color:color,size:textSize/800});
+    }
+    drawAnnotations(); scheduleSave();
+  });
+}
+
+/* signature */
+function signatureAt(p){
+  openModal(function(box,close){
+    box.innerHTML="<h2>"+esc(t("signTitle"))+"</h2><p class='muted small'>"+esc(t("signSub"))+"</p>"+
+      "<canvas id='sigPad' width='880' height='400'></canvas>"+
+      "<div class='actions'><button type='button' class='btn' data-x='clear'>"+esc(t("clear"))+"</button>"+
+      "<button type='button' class='btn' data-x='cancel'>"+esc(t("cancel"))+"</button>"+
+      "<button type='button' class='btn primary' data-x='ok'>"+esc(t("add"))+"</button></div>";
+    var pad=box.querySelector("#sigPad"), ctx=pad.getContext("2d");
+    ctx.lineWidth=5; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=color==="#ffffff"?"#111111":color;
+    var drawing=false,last=null,hasInk=false;
+    function padPos(e){
+      var r=pad.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height};
+    }
+    pad.addEventListener("pointerdown",function(e){ pad.setPointerCapture(e.pointerId); drawing=true; last=padPos(e); });
+    pad.addEventListener("pointermove",function(e){
+      if(!drawing) return;
+      var q=padPos(e);
+      ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+      last=q; hasInk=true;
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){ pad.addEventListener(ev,function(){drawing=false;}); });
+    box.querySelector("[data-x=clear]").addEventListener("click",function(){
+      ctx.clearRect(0,0,pad.width,pad.height); hasInk=false;
+    });
+    box.querySelector("[data-x=cancel]").addEventListener("click",function(){close(null);});
+    box.querySelector("[data-x=ok]").addEventListener("click",function(){
+      close(hasInk?pad.toDataURL("image/png"):null);
+    });
+  }).then(function(dataUrl){
+    if(!dataUrl) return;
+    var w=0.42, h=w*(pagePt.w/pagePt.h)*(400/880);
+    var x=Math.min(Math.max(0,p.x-w/2),1-w), y=Math.min(Math.max(0,p.y-h/2),1-h);
+    pushHistory();
+    pageAnns(pageNum).push({id:uid(),type:"image",x:x,y:y,w:w,h:h,dataUrl:dataUrl});
+    drawAnnotations(); scheduleSave();
+  });
+}
+
+/* ---------------- page grid ---------------- */
+var gridBuiltFor=null;
+$("gridBtn").addEventListener("click",function(){
+  var panel=$("gridPanel");
+  var show=panel.hidden;
+  panel.hidden=!show;
+  $("gridBtn").setAttribute("aria-pressed",show?"true":"false");
+  if(show) buildGrid();
+});
+function markCurrentThumb(){
+  document.querySelectorAll(".thumbcell").forEach(function(c){
+    c.classList.toggle("current", +c.getAttribute("data-page")===pageNum);
+  });
+}
+function buildGrid(){
+  var grid=$("thumbGrid");
+  if(gridBuiltFor===cur.id+"_"+pageCount){ markCurrentThumb(); return; }
+  gridBuiltFor=cur.id+"_"+pageCount;
+  grid.innerHTML="";
+  var cells=[];
+  for(var i=1;i<=pageCount;i++){
+    (function(n){
+      var b=document.createElement("button");
+      b.type="button"; b.className="thumbcell"; b.setAttribute("data-page",n);
+      b.innerHTML="<div class='muted small'>…</div><div>"+n+"</div>";
+      b.addEventListener("click",function(){
+        $("gridPanel").hidden=true; $("gridBtn").setAttribute("aria-pressed","false");
+        goToPage(n);
+      });
+      grid.appendChild(b); cells.push(b);
+    })(i);
+  }
+  markCurrentThumb();
+  var chain=Promise.resolve();
+  cells.forEach(function(cell,idx){
+    chain=chain.then(function(){
+      if(!pdfDoc||gridBuiltFor!==cur.id+"_"+pageCount) return;
+      return pdfDoc.getPage(idx+1).then(function(page){
+        var vp=page.getViewport({scale:1});
+        var v2=page.getViewport({scale:200/vp.width});
+        var c=document.createElement("canvas"); c.width=v2.width; c.height=v2.height;
+        return page.render({canvasContext:c.getContext("2d"),viewport:v2}).promise.then(function(){
+          cell.innerHTML=""; cell.appendChild(c);
+          var lab=document.createElement("div"); lab.textContent=idx+1; cell.appendChild(lab);
+        });
+      }).catch(function(){});
+    });
+  });
+}
+
+/* ---------------- search in document ---------------- */
+var searchSeq=0;
+function runSearch(){
+  var q=$("docSearch").value.trim();
+  var panel=$("searchPanel"), box=$("searchResults"), info=$("searchInfo");
+  if(!q||!pdfDoc){ panel.hidden=true; return; }
+  panel.hidden=false; box.innerHTML=""; info.textContent=t("searching");
+  var seq=++searchSeq;
+  var ql=q.toLowerCase(), results=[];
+  /* annotations first */
+  Object.keys(cur.annotations).forEach(function(p){
+    cur.annotations[p].forEach(function(a){
+      if(a.type==="text"&&a.text.toLowerCase().indexOf(ql)>=0)
+        results.push({page:+p,snippet:a.text.replace(/\n/g," "),kind:t("inAnnotation")});
+    });
+  });
+  var chain=Promise.resolve();
+  for(var i=1;i<=pageCount;i++){
+    (function(n){
+      chain=chain.then(function(){
+        if(seq!==searchSeq) return;
+        return pdfDoc.getPage(n).then(function(page){ return page.getTextContent(); })
+          .then(function(tc){
+            var text=tc.items.map(function(it){return it.str;}).join(" ");
+            var idx=text.toLowerCase().indexOf(ql);
+            if(idx>=0){
+              var start=Math.max(0,idx-45);
+              results.push({page:n,snippet:(start>0?"…":"")+text.slice(start,idx+q.length+45)+"…",kind:""});
+            }
+          }).catch(function(){});
+      });
+    })(i);
+  }
+  chain.then(function(){
+    if(seq!==searchSeq) return;
+    results.sort(function(a,b){return a.page-b.page;});
+    info.textContent=results.length?t("foundOn")(results.length):t("noFound");
+    box.innerHTML="";
+    results.slice(0,80).forEach(function(r){
+      var b=document.createElement("button");
+      b.type="button"; b.className="result";
+      b.innerHTML="<b>"+esc(t("onPage")(r.page))+"</b> "+(r.kind?"<span class='muted small'>("+esc(r.kind)+")</span> ":"")+esc(r.snippet);
+      b.addEventListener("click",function(){ goToPage(r.page); });
+      box.appendChild(b);
+    });
+  });
+}
+$("docSearchBtn").addEventListener("click",runSearch);
+$("docSearch").addEventListener("keydown",function(e){ if(e.key==="Enter") runSearch(); });
+$("searchClose").addEventListener("click",function(){ $("searchPanel").hidden=true; searchSeq++; });
+
+/* ---------------- export whole document ---------------- */
+function exportName(){
+  var base=cur.name.replace(/\.pdf$/i,"");
+  return base+(lang==="ro"?" (adnotat).pdf":" (annotated).pdf");
+}
+function buildExportPdf(){
+  if(!window.PDFLib) return Promise.reject({code:"lib"});
+  var P=window.PDFLib;
+  return P.PDFDocument.load(cur.bytes.slice(0),{ignoreEncryption:true}).then(function(doc){
+    var fontP;
+    if(window.fontkit){
+      doc.registerFontkit(window.fontkit);
+      fontP=fetch(FONT_URL).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(function(b){ return doc.embedFont(b,{subset:true}); })
+        .catch(function(){ return doc.embedFont(P.StandardFonts.Helvetica); });
+    }else fontP=doc.embedFont(P.StandardFonts.Helvetica);
+    return fontP.then(function(font){
+      var pages=doc.getPages();
+      var jobs=[];
+      pages.forEach(function(page,idx){
+        var anns=cur.annotations[idx+1]||[];
+        if(!anns.length) return;
+        var W=page.getWidth(), H=page.getHeight();
+        anns.forEach(function(a){
+          var c=hexRgb(a.color||"#d92d20");
+          var col=P.rgb(c.r,c.g,c.b);
+          if(a.type==="stroke"){
+            for(var i=1;i<a.points.length;i++){
+              page.drawLine({
+                start:{x:a.points[i-1][0]*W,y:(1-a.points[i-1][1])*H},
+                end:{x:a.points[i][0]*W,y:(1-a.points[i][1])*H},
+                thickness:Math.max(0.6,(a.width||0.004)*W),
+                color:col,opacity:a.opacity==null?1:a.opacity,lineCap:P.LineCapStyle.Round
+              });
+            }
+            if(a.points.length===1){
+              page.drawCircle({x:a.points[0][0]*W,y:(1-a.points[0][1])*H,
+                size:Math.max(0.8,(a.width||0.004)*W/2),color:col,opacity:a.opacity==null?1:a.opacity});
+            }
+          }else if(a.type==="rect"){
+            page.drawRectangle({x:a.x*W,y:(1-a.y-a.h)*H,width:a.w*W,height:a.h*H,
+              borderColor:col,borderWidth:Math.max(0.6,(a.width||0.004)*W)});
+          }else if(a.type==="line"){
+            page.drawLine({start:{x:a.x1*W,y:(1-a.y1)*H},end:{x:a.x2*W,y:(1-a.y2)*H},
+              thickness:Math.max(0.6,(a.width||0.004)*W),color:col,lineCap:P.LineCapStyle.Round});
+          }else if(a.type==="text"){
+            var fs=(a.size||0.035)*W;
+            String(a.text).split("\n").forEach(function(line,li){
+              try{
+                page.drawText(line,{x:a.x*W,y:(1-a.y)*H-fs*(0.85+li*1.25),size:fs,font:font,color:col});
+              }catch(e){
+                /* font without the glyph: fall back to plain letters */
+                var plain=line.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+                try{ page.drawText(plain,{x:a.x*W,y:(1-a.y)*H-fs*(0.85+li*1.25),size:fs,font:font,color:col}); }catch(e2){}
+              }
+            });
+          }else if(a.type==="image"){
+            var b64=a.dataUrl.split(",")[1]||"";
+            var bin=atob(b64), bytes=new Uint8Array(bin.length);
+            for(var bi=0;bi<bin.length;bi++) bytes[bi]=bin.charCodeAt(bi);
+            jobs.push(doc.embedPng(bytes).then(function(img){
+              page.drawImage(img,{x:a.x*W,y:(1-a.y-a.h)*H,width:a.w*W,height:a.h*H});
+            }).catch(function(){}));
+          }
+        });
+      });
+      return Promise.all(jobs).then(function(){ return doc.save(); });
+    });
+  });
+}
+var exporting=false;
+$("exportBtn").addEventListener("click",function(){
+  if(exporting||!cur) return;
+  exporting=true; toast(t("exporting"));
+  saveCurrent().then(buildExportPdf).then(function(bytes){
+    downloadBlob(new Blob([bytes],{type:"application/pdf"}),exportName());
+    toast(t("exported"));
+  }).catch(function(e){
+    toast(e&&e.code==="lib"?t("errLib"):t("errCorrupt"));
+  }).then(function(){ exporting=false; });
+});
+$("shareBtn").addEventListener("click",function(){
+  if(exporting||!cur) return;
+  exporting=true; toast(t("exporting"));
+  saveCurrent().then(buildExportPdf).then(function(bytes){
+    var file=new File([bytes],exportName(),{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      return navigator.share({files:[file],title:cur.name,text:t("shareText")(cur.name)})
+        .catch(function(err){ if(err&&err.name!=="AbortError") throw err; });
+    }
+    downloadBlob(new Blob([bytes],{type:"application/pdf"}),exportName());
+    toast(t("shareFallback"));
+  }).catch(function(e){
+    toast(e&&e.code==="lib"?t("errLib"):t("errCorrupt"));
+  }).then(function(){ exporting=false; });
+});
+
+/* ---------------- init ---------------- */
+function syncHeaderH(){
+  var h=document.querySelector("header.top").offsetHeight;
+  document.documentElement.style.setProperty("--headerH",h+"px");
+}
+window.addEventListener("resize",syncHeaderH);
+syncHeaderH();
+applyLang();
+loadLibrary();
+if(!window.pdfjsLib||!window.PDFLib) noticeKey("errLib","error");
+})();
+</script>
+</body>
+</html>
