@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ro"><head>
+<html lang="ro">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -255,18 +256,14 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     <button type="button" id="langEn" aria-pressed="false">EN</button>
   </div>
   <button type="button" class="iconbtn" id="themeBtn" data-i18n-aria="theme" aria-label="Temă" title="Auto / Light / Dark">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </button>
   <button type="button" class="iconbtn" id="shortcutsBtn" data-i18n-aria="shortcuts" aria-label="Scurtături tastatură">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"></path></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>
   </button>
-  <button type="button" class="btn" id="installBtnTop" hidden="">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+  <button type="button" class="btn" id="installBtnTop" hidden>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
     <span data-i18n="installApp">Instalează aplicația</span>
-  </button>
-  <button type="button" class="btn primary" id="downloadAppTop">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
-    <span data-i18n="downloadApp">Descarcă pentru GitHub</span>
   </button>
 </header>
 
@@ -274,7 +271,6 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
 <main class="view" id="libraryView">
   <div class="hero">
     <h1 data-i18n="libTitle">Biblioteca ta PDF</h1>
-    <p class="lead" data-i18n="libLead">Încarcă un PDF, citește-l, desenează și scrie peste pagini, semnează-l și exportă documentul întreg. Totul se procesează local, în browser — fișierele nu sunt trimise pe niciun server.</p>
     <div class="stats">
       <div class="stat"><b id="statDocs">0</b><span data-i18n="statDocs">documente</span></div>
       <div class="stat"><b id="statPages">0</b><span data-i18n="statPages">pagini în total</span></div>
@@ -283,38 +279,25 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     </div>
   </div>
 
-  <div id="libNotice" class="notice" hidden="" role="status"></div>
-
-  <div class="card installcard" id="installCard">
-    <div class="installmark" aria-hidden="true"><span>P</span></div>
-    <div class="grow">
-      <strong id="installCardTitle">Instalează pe telefon</strong>
-      <p class="muted small" id="installCardSub">Ca aplicație adevărată: iconiță proprie, ecran complet și funcționare offline după prima deschidere.</p>
-      <p class="muted small" id="installState"></p>
-    </div>
-    <button type="button" class="btn primary" id="installBtn">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
-      <span data-i18n="installApp">Instalează aplicația</span>
-    </button>
-  </div>
+  <div id="libNotice" class="notice" hidden role="status"></div>
 
   <div class="drop" id="dropZone" style="margin-top:1rem">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"></path></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"/></svg>
     <p class="big" data-i18n="dropTitle">Trage un PDF aici sau alege-l de pe dispozitiv</p>
-    <p class="muted small" data-i18n="dropSub">Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.</p>
+    <p class="muted small" data-i18n="dropSub">Maximum 30 MB.</p>
     <div class="row" style="justify-content:center;margin-top:.7rem">
       <label class="btn primary" for="fileInput" style="min-height:2.5rem">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span data-i18n="choosePdf">Alege PDF</span>
       </label>
-      <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple="" class="sr-only" style="position:absolute;opacity:0;width:1px;height:1px">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple class="sr-only" style="position:absolute;opacity:0;width:1px;height:1px">
       <button type="button" class="btn" id="makeTestDoc" data-i18n="testDoc">Creează document de test</button>
     </div>
   </div>
 
   <div class="libtools">
     <div class="searchbox">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" id="libSearch" data-i18n-ph="searchDocs" placeholder="Caută în bibliotecă…" data-i18n-aria="searchDocs" aria-label="Caută în bibliotecă">
     </div>
     <span class="muted small" id="libCount"></span>
@@ -328,142 +311,84 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     <button type="button" class="btn small" id="viewToggle" aria-pressed="false" data-i18n="listView">Listă</button>
   </div>
   <div class="docgrid" id="docGrid"></div>
-  <div class="empty" id="libEmpty" hidden="">
+  <div class="empty" id="libEmpty" hidden>
     <p style="margin:.2rem 0"><strong data-i18n="emptyTitle">Biblioteca este goală</strong></p>
     <p class="small" style="margin:.2rem 0" data-i18n="emptySub">Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.</p>
   </div>
 
-  <h2 data-i18n="ghTitle">Cum o pui pe GitHub (manual)</h2>
-  <div class="card">
-    <ol class="steps">
-      <li data-i18n-html="gh1">Apasă <strong>„Descarcă pachetul PWA”</strong> — primești o arhivă <code>pdf-reader-pwa.zip</code> cu 6 fișiere. Dezarhiveaz-o. Pe telefon, dacă dezarhivarea e grea, descarcă fișierele unul câte unul cu butoanele de sub pași.</li>
-      <li data-i18n-html="gh2">Deschide repo-ul tău <a href="https://github.com/uituculuci009-del/PDF-READER" target="_blank" rel="noopener">PDF-READER</a> și apasă <strong>Add file → Upload files</strong>.</li>
-      <li data-i18n-html="gh3">Urcă <strong>toate cele 6 fișiere</strong>, direct în rădăcina repo-ului (nu într-un folder): <code>index.html</code>, <code>manifest.webmanifest</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code> și <code>icon-maskable-512.png</code>. Fișierele cu același nume ca cele vechi sunt înlocuite automat. Fără manifest, service worker (<code>sw.js</code>) și iconițe, telefonul nu oferă instalarea.</li>
-      <li data-i18n-html="gh4">Apasă <strong>Commit changes</strong>.</li>
-      <li data-i18n-html="gh5">Dacă pagina nu e activă încă: <strong>Settings → Pages → Build and deployment</strong>, alege <strong>Deploy from a branch</strong>, ramura <code>main</code> și folderul <code>/ (root)</code>, apoi <strong>Save</strong>. Adresa publică apare tot acolo, în Settings → Pages.</li>
-      <li data-i18n-html="gh6">Așteaptă 1–2 minute, apoi deschide adresa publică <strong>pe telefon, în Chrome (Android) sau Safari (iPhone)</strong> și reîncarcă pagina o dată. Dacă încă vezi versiunea veche, închide fila și redeschide adresa — e cache-ul browserului.</li>
-    </ol>
-    <div class="row" style="margin-top:.8rem">
-      <button type="button" class="btn primary" id="downloadApp2">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
-        <span data-i18n="downloadPwa">Descarcă pachetul PWA (.zip)</span>
-      </button>
-      <span class="muted small" data-i18n="ghNote">Pe GitHub, biblioteca se salvează în browserul fiecărui dispozitiv — nu se sincronizează între telefon și calculator. Exportă documentele importante ca să le păstrezi.</span>
-    </div>
-    <p class="muted small" style="margin:.9rem 0 0" data-i18n="pwaIndividual">Sau descarcă fișierele PWA unul câte unul și urcă-le pe toate în repo:</p>
-    <div class="pwa-files">
-      <button type="button" class="btn small" data-pwa-file="index.html"><code>index.html</code></button>
-      <button type="button" class="btn small" data-pwa-file="manifest.webmanifest"><code>manifest.webmanifest</code></button>
-      <button type="button" class="btn small" data-pwa-file="sw.js"><code>sw.js</code></button>
-      <button type="button" class="btn small" data-pwa-file="icon-192.png"><code>icon-192.png</code></button>
-      <button type="button" class="btn small" data-pwa-file="icon-512.png"><code>icon-512.png</code></button>
-      <button type="button" class="btn small" data-pwa-file="icon-maskable-512.png"><code>icon-maskable-512.png</code></button>
-    </div>
-  </div>
-
-  <h2 data-i18n="installHowTitle">Cum o instalezi pe telefon (după upload)</h2>
-  <div class="card">
-    <div class="install-cols">
-      <div>
-        <strong data-i18n="androidTitle">Android — Chrome</strong>
-        <div data-i18n-html="androidSteps"></div>
-      </div>
-      <div>
-        <strong data-i18n="iosTitle">iPhone — Safari</strong>
-        <div data-i18n-html="iosSteps"></div>
-      </div>
-    </div>
-    <p class="muted small" style="margin:.6rem 0 0" data-i18n="installNote">După instalare, aplicația se deschide pe tot ecranul, cu iconița ei, și merge și fără internet (după prima deschidere online). Documentele rămân salvate pe telefon, în aplicație.</p>
-  </div>
-
-  <h2 data-i18n="featTitle">Ce poate face</h2>
-  <div class="card">
-    <ul style="margin:.2rem 0 .2rem 1.1rem;padding:0">
-      <li data-i18n="feat1">Adnotări salvate per pagină — nu se pierd la navigare sau zoom.</li>
-      <li data-i18n="feat2">Exportul salvează documentul întreg, cu paginile originale și textul selectabil, nu doar pagina curentă ca imagine.</li>
-      <li data-i18n="feat3">Creion, marker, radieră, text, dreptunghi, linie și semnătură, cu culori, grosimi și undo/redo.</li>
-      <li data-i18n="feat4">Zoom fit-to-width și pinch, salt la pagină, grilă de pagini și căutare în textul PDF-ului.</li>
-      <li data-i18n="feat5">Mesaje clare pentru fișiere corupte, protejate cu parolă sau prea mari.</li>
-      <li data-i18n="feat6">Gestionare pagini: rotire, duplicare, ștergere, pagină nouă, îmbinare cu alt PDF și extragere de interval.</li>
-      <li data-i18n="feat7">Cuprins, semne de carte proprii, panou cu toate adnotările și informații despre document.</li>
-      <li data-i18n="feat8">Ștampile, notițe, săgeți, elipse și imagini pe pagină; export avansat cu numere de pagină și filigran, text extras și pagină ca imagine PNG.</li>
-      <li data-i18n="feat9">Mod de citire nocturn/sepia, ecran complet, temă clară/întunecată și scurtături de tastatură.</li>
-      <li data-i18n="feat10">Instalabilă ca aplicație (PWA) de pe GitHub Pages: iconiță proprie, ecran complet și funcționare offline.</li>
-    </ul>
-  </div>
 </main>
 
 <!-- ============ EDITOR ============ -->
-<main class="view" id="editorView" hidden="">
+<main class="view" id="editorView" hidden>
   <div class="toolbar">
     <div class="trow">
       <button type="button" class="btn small" id="backBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span data-i18n="library">Bibliotecă</span>
       </button>
       <span id="docTitle"></span>
       <span id="saveState" role="status"></span>
       <div class="spacer"></div>
       <button type="button" class="btn small" id="docMenuBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <span data-i18n="docTools">Instrumente document</span>
       </button>
       <button type="button" class="btn small" id="shareBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"></path><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
         <span data-i18n="share">Trimite</span>
       </button>
       <button type="button" class="btn small primary" id="exportBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span data-i18n="exportPdf">Export PDF</span>
       </button>
     </div>
     <div class="trow" role="toolbar" aria-label="Tools">
       <button type="button" class="toolbtn" data-tool="scroll" aria-pressed="true">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"/></svg>
         <span data-i18n="toolScroll">Derulare</span></button>
       <button type="button" class="toolbtn" data-tool="pen" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"></path><path d="m12.5 6.5 5 5"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"/><path d="m12.5 6.5 5 5"/></svg>
         <span data-i18n="toolPen">Creion</span></button>
       <button type="button" class="toolbtn" data-tool="highlighter" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-4.5 4.5V20h4.5L13.5 15.5"></path><path d="m13 5 6 6-4 4-6-6z"></path><path d="M5 22h14"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-4.5 4.5V20h4.5L13.5 15.5"/><path d="m13 5 6 6-4 4-6-6z"/><path d="M5 22h14"/></svg>
         <span data-i18n="toolMarker">Marker</span></button>
       <button type="button" class="toolbtn" data-tool="eraser" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 20-3.5-3.5a1.4 1.4 0 0 1 0-2L14 4l6 6-8.5 8.5"></path><path d="M7 20h13"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 20-3.5-3.5a1.4 1.4 0 0 1 0-2L14 4l6 6-8.5 8.5"/><path d="M7 20h13"/></svg>
         <span data-i18n="toolEraser">Radieră</span></button>
       <button type="button" class="toolbtn" data-tool="text" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16m-3 0h6"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16m-3 0h6"/></svg>
         <span data-i18n="toolText">Text</span></button>
       <button type="button" class="toolbtn" data-tool="rect" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"></rect></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
         <span data-i18n="toolRect">Dreptunghi</span></button>
       <button type="button" class="toolbtn" data-tool="line" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg>
         <span data-i18n="toolLine">Linie</span></button>
       <button type="button" class="toolbtn" data-tool="signature" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-8 5-11 6-11 1.6 0-.6 9 1 9 1.2 0 2.4-6 4-6 1.4 0 1 4 3 4h4"></path><path d="M3 21h18"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-8 5-11 6-11 1.6 0-.6 9 1 9 1.2 0 2.4-6 4-6 1.4 0 1 4 3 4h4"/><path d="M3 21h18"/></svg>
         <span data-i18n="toolSign">Semnătură</span></button>
       <button type="button" class="toolbtn" data-tool="ellipse" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"></ellipse></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg>
         <span data-i18n="toolEllipse">Elipsă</span></button>
       <button type="button" class="toolbtn" data-tool="arrow" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M11 5h8v8"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M11 5h8v8"/></svg>
         <span data-i18n="toolArrow">Săgeată</span></button>
       <button type="button" class="toolbtn" data-tool="note" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14l-5 4H5z"></path><path d="M19 17h-5v4M8 8h8M8 12h5"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14l-5 4H5z"/><path d="M19 17h-5v4M8 8h8M8 12h5"/></svg>
         <span data-i18n="toolNote">Notiță</span></button>
       <button type="button" class="toolbtn" data-tool="stamp" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 1 6 0c0 2-1 3-1 5h-4c0-2-1-3-1-5z"></path><path d="M5 20h14M7 16h10v4H7z"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 1 6 0c0 2-1 3-1 5h-4c0-2-1-3-1-5z"/><path d="M5 20h14M7 16h10v4H7z"/></svg>
         <span data-i18n="toolStamp">Ștampilă</span></button>
       <button type="button" class="toolbtn" data-tool="image" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.6"></circle><path d="m5 19 5-5 3 3 3-3 3 3"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>
         <span data-i18n="toolImage">Imagine</span></button>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="iconbtn" id="undoBtn" data-i18n-aria="undo" aria-label="Anulează">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4"></path><path d="M4 10h9a6 6 0 0 1 0 12h-3"></path></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4"/><path d="M4 10h9a6 6 0 0 1 0 12h-3"/></svg></button>
       <button type="button" class="iconbtn" id="redoBtn" data-i18n-aria="redo" aria-label="Refă">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 4-4 4"></path><path d="M20 10h-9a6 6 0 0 0 0 12h3"></path></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 4-4 4"/><path d="M20 10h-9a6 6 0 0 0 0 12h3"/></svg></button>
       <button type="button" class="iconbtn" id="clearPageBtn" data-i18n-aria="clearPage" aria-label="Șterge adnotările paginii">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"></path></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></button>
     </div>
     <div class="trow">
       <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
@@ -473,49 +398,49 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <label class="small muted" for="textSizeRange" data-i18n="textSize">Text</label>
       <input type="range" id="textSizeRange" min="14" max="64" step="2" value="28">
       <span class="sep" aria-hidden="true"></span>
-      <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+      <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <span class="zoomval" id="zoomVal">100%</span>
-      <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" class="btn small" id="zoomFit" data-i18n="fitWidth">Potrivește lățimea</button>
       <button type="button" class="btn small" id="zoomFitPage" data-i18n="fitPage">Potrivește pagina</button>
       <button type="button" class="btn small" id="nightBtn" aria-pressed="false" data-i18n="readingMode">Mod citire</button>
       <button type="button" class="btn small" id="fullscreenBtn" data-i18n="fullscreen">Ecran complet</button>
     </div>
     <div class="trow">
-      <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"></path></svg></button>
+      <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
       <span class="pagebox">
         <label class="small muted" for="pageInput" data-i18n="page">Pagina</label>
         <input type="number" id="pageInput" min="1" value="1">
         <span class="muted" id="pageTotal">/ 1</span>
       </span>
-      <button type="button" class="iconbtn" id="nextPage" data-i18n-aria="nextPage" aria-label="Pagina următoare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></button>
+      <button type="button" class="iconbtn" id="nextPage" data-i18n-aria="nextPage" aria-label="Pagina următoare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
       <button type="button" class="btn small" id="gridBtn" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
         <span data-i18n="pages">Pagini</span></button>
       <button type="button" class="btn small" id="sideBtn" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M9 9h6M9 13h6M9 17h4"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
         <span data-i18n="panels">Cuprins &amp; adnotări</span></button>
       <button type="button" class="btn small" id="bookmarkBtn" data-i18n-aria="addBookmark" aria-label="Adaugă semn de carte">⚑ <span data-i18n="bookmark">Semn de carte</span></button>
       <div class="searchbox" style="flex:1;min-width:180px">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="docSearch" data-i18n-ph="searchInDoc" placeholder="Caută în document…" data-i18n-aria="searchInDoc" aria-label="Caută în document">
       </div>
       <button type="button" class="btn small" id="docSearchBtn" data-i18n="search">Caută</button>
     </div>
   </div>
 
-  <div class="panel" id="gridPanel" hidden="">
+  <div class="panel" id="gridPanel" hidden>
     <strong data-i18n="pages">Pagini</strong>
     <div class="thumbgrid" id="thumbGrid"></div>
   </div>
-  <div class="panel" id="searchPanel" hidden="">
+  <div class="panel" id="searchPanel" hidden>
     <div class="row"><strong data-i18n="searchResults">Rezultate</strong><span class="muted small" id="searchInfo"></span>
       <div class="spacer"></div>
       <button type="button" class="btn small ghost" id="searchClose" data-i18n="close">Închide</button></div>
     <div class="results" id="searchResults"></div>
   </div>
 
-  <div class="panel" id="sidePanel" hidden="">
+  <div class="panel" id="sidePanel" hidden>
     <div class="tabs" role="tablist">
       <button type="button" data-tab="outline" aria-pressed="true" data-i18n="outline">Cuprins</button>
       <button type="button" data-tab="bookmarks" aria-pressed="false" data-i18n="myBookmarks">Semnele mele</button>
@@ -525,9 +450,9 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <button type="button" class="btn small ghost" id="sideClose" data-i18n="close">Închide</button>
     </div>
     <div id="tab-outline"><div id="outlineList"></div></div>
-    <div id="tab-bookmarks" hidden=""><div id="bookmarkList"></div></div>
-    <div id="tab-annotations" hidden=""><div id="annList"></div></div>
-    <div id="tab-info" hidden=""><dl class="kv" id="infoBox"></dl></div>
+    <div id="tab-bookmarks" hidden><div id="bookmarkList"></div></div>
+    <div id="tab-annotations" hidden><div id="annList"></div></div>
+    <div id="tab-info" hidden><dl class="kv" id="infoBox"></dl></div>
   </div>
 
   <div class="stagewrap" id="stageWrap">
@@ -535,7 +460,7 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <div id="stage">
         <canvas id="pdfCanvas"></canvas>
         <canvas id="annCanvas" class="tool-scroll"></canvas>
-        <div class="loading" id="stageLoading" hidden=""><div><div class="spinner"></div><span data-i18n="loading">Se încarcă…</span></div></div>
+        <div class="loading" id="stageLoading" hidden><div><div class="spinner"></div><span data-i18n="loading">Se încarcă…</span></div></div>
       </div>
     </div>
   </div>
@@ -547,14 +472,10 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     <div class="spacer"></div>
     <span id="stSaved"></span>
   </div>
-  <p class="muted small" style="padding:.6rem .9rem 2rem;margin:0" data-i18n="editorHint">Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete faci pinch-zoom. Adnotările se salvează automat, per pagină, în acest browser.</p>
   <input type="file" id="mergeInput" accept="application/pdf,.pdf" style="position:absolute;opacity:0;width:1px;height:1px" aria-hidden="true" tabindex="-1">
   <input type="file" id="imageInput" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px" aria-hidden="true" tabindex="-1">
 </main>
 
-<footer>
-  <p data-i18n="footerNote">PDF Reader rulează complet în browser: documentele și adnotările rămân pe dispozitivul tău. Ștergerea datelor browserului șterge și biblioteca — exportă documentele importante.</p>
-</footer>
 
 <div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
@@ -577,7 +498,7 @@ var COLORS = ["#d92d20","#175cd3","#12805c","#f79009","#7a5af8","#111111","#ffff
 var I18N = {
 ro:{tagline:"Cititor & editor PDF în browser",downloadApp:"Descarcă pachetul PWA",downloadIndex:"Descarcă index.html",
 libTitle:"Biblioteca ta PDF",libLead:"Încarcă un PDF, citește-l, desenează și scrie peste pagini, semnează-l și exportă documentul întreg. Totul se procesează local, în browser — fișierele nu sunt trimise pe niciun server.",
-dropTitle:"Trage un PDF aici sau alege-l de pe dispozitiv",dropSub:"Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.",
+dropTitle:"Trage un PDF aici sau alege-l de pe dispozitiv",dropSub:"Maximum 30 MB.",
 choosePdf:"Alege PDF",testDoc:"Creează document de test",searchDocs:"Caută în bibliotecă…",
 emptyTitle:"Biblioteca este goală",emptySub:"Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.",
 ghTitle:"Cum o pui pe GitHub (manual) — versiunea instalabilă PWA",
@@ -694,7 +615,7 @@ duplicated:"Document duplicat.",progressWord:"citit"
 },
 en:{tagline:"In-browser PDF reader & editor",downloadApp:"Download PWA package",downloadIndex:"Download index.html",
 libTitle:"Your PDF library",libLead:"Upload a PDF, read it, draw and write over its pages, sign it and export the whole document. Everything is processed locally in your browser — files are never sent to a server.",
-dropTitle:"Drop a PDF here or pick one from your device",dropSub:"Maximum 30 MB. The library and annotations are saved in this browser, on this device.",
+dropTitle:"Drop a PDF here or pick one from your device",dropSub:"Maximum 30 MB.",
 choosePdf:"Choose PDF",testDoc:"Create test document",searchDocs:"Search the library…",
 emptyTitle:"The library is empty",emptySub:"Upload your first PDF above, or create the test document to try the tools.",
 ghTitle:"How to put it on GitHub (manually) — installable PWA version",
@@ -1477,8 +1398,8 @@ function downloadApp(){
     toast(t("downloaded"));
   }).catch(function(){ toast(t("pwaErr")); });
 }
-$("downloadAppTop").addEventListener("click", downloadApp);
-$("downloadApp2").addEventListener("click", downloadApp);
+if($("downloadAppTop")) $("downloadAppTop").addEventListener("click", downloadApp);
+if($("downloadApp2")) $("downloadApp2").addEventListener("click", downloadApp);
 document.querySelectorAll("[data-pwa-file]").forEach(function(btn){
   btn.addEventListener("click", function(){
     var name = btn.getAttribute("data-pwa-file");
@@ -1504,18 +1425,8 @@ function isIosDevice(){
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 function updateInstallUI(){
-  var title = $("installCardTitle"), sub = $("installCardSub"),
-      state = $("installState"), btn = $("installBtn"), top = $("installBtnTop");
-  if(!title || !btn) return;
-  var installed = isStandaloneApp();
-  title.textContent = t(installed ? "installedTitle" : "installTitle");
-  sub.textContent = t(installed ? "installedSub" : "installSub");
-  btn.hidden = installed;
-  if(top) top.hidden = installed || !deferredInstall;
-  state.textContent = installed ? "" :
-    deferredInstall ? t("installReady") :
-    isIosDevice() ? t("installIosHint") :
-    swReady ? t("offlineReady") : t("installHint");
+  var top = $("installBtnTop");
+  if(top) top.hidden = isStandaloneApp() || !deferredInstall;
 }
 function showInstallHelp(){
   openModal(function(box, close){
@@ -1537,7 +1448,8 @@ function installApp(){
   if(!deferredInstall){ showInstallHelp(); return; }
   var promptEvent = deferredInstall;
   deferredInstall = null;
-  promptEvent.prompt();
+  var showInstallPrompt = promptEvent.prompt.bind(promptEvent);
+  showInstallPrompt();
   if(promptEvent.userChoice){
     promptEvent.userChoice.then(function(choice){
       if(!choice || choice.outcome !== "accepted") updateInstallUI();
@@ -1545,7 +1457,7 @@ function installApp(){
   }
   updateInstallUI();
 }
-$("installBtn").addEventListener("click", installApp);
+if($("installBtn")) $("installBtn").addEventListener("click", installApp);
 $("installBtnTop").addEventListener("click", installApp);
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault();
@@ -1557,6 +1469,18 @@ window.addEventListener("appinstalled", function(){
   updateInstallUI();
   toast(t("installedToast"));
 });
+/* On GitHub Pages the manifest, sw.js and icons sit next to index.html in
+   the repo; link them here so this single file stays installable there,
+   without broken links in other previews. */
+if(/\.github\.io$/i.test(location.hostname) &&
+   !document.querySelector('link[rel="manifest"]')){
+  var mf = document.createElement("link");
+  mf.rel = "manifest"; mf.href = "manifest.webmanifest";
+  document.head.appendChild(mf);
+  var ai = document.createElement("link");
+  ai.rel = "apple-touch-icon"; ai.href = "icon-192.png";
+  document.head.appendChild(ai);
+}
 /* Register the service worker only in the uploaded PWA copy, where the
    manifest link (and sw.js next to index.html) actually exists. */
 if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0 &&
@@ -2931,4 +2855,6 @@ applyLang();
 loadLibrary();
 if(!window.pdfjsLib||!window.PDFLib) noticeKey("errLib","error");
 })();
-</script></body></html>
+</script>
+</body>
+</html>
