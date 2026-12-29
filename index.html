@@ -1,9 +1,14 @@
 <!doctype html>
-<html lang="ro">
-<head>
+<html lang="ro"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e1622">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF Reader">
+<!-- pwa-head -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='2' width='18' height='20' rx='2' fill='%23d92d20'/%3E%3Cpath d='M7 17V7h4a3 3 0 0 1 0 6H7' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <title>PDF Reader</title>
 <meta name="description" content="Cititor și editor PDF profesional în browser: bibliotecă, adnotări, ștampile, notițe, gestionare pagini, cuprins, îmbinare și export avansat. / Professional in-browser PDF reader and editor.">
@@ -216,6 +221,14 @@ select.sortsel{min-height:2.5rem;border:1px solid var(--line);border-radius:10px
 .checkrow input{width:1.15rem;height:1.15rem;accent-color:var(--accent)}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.7rem}
 .menu-grid .btn{justify-content:flex-start}
+.installcard{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;margin-top:1rem}
+.installcard .installmark{width:52px;height:52px;border-radius:14px;background:#0e1622;display:grid;place-items:center;flex:none}
+.installcard .installmark span{width:30px;height:38px;border-radius:5px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.15rem}
+.installcard .grow{flex:1;min-width:220px}
+.installcard p{margin:.15rem 0}
+.pwa-files{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.install-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:640px){.install-cols{grid-template-columns:1fr}}
 kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.85em;font-family:inherit}
 .shortcuts td{padding:.3rem .6rem .3rem 0}
 @media (max-width:640px){
@@ -242,13 +255,17 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     <button type="button" id="langEn" aria-pressed="false">EN</button>
   </div>
   <button type="button" class="iconbtn" id="themeBtn" data-i18n-aria="theme" aria-label="Temă" title="Auto / Light / Dark">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
   </button>
   <button type="button" class="iconbtn" id="shortcutsBtn" data-i18n-aria="shortcuts" aria-label="Scurtături tastatură">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"></path></svg>
+  </button>
+  <button type="button" class="btn" id="installBtnTop" hidden="">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+    <span data-i18n="installApp">Instalează aplicația</span>
   </button>
   <button type="button" class="btn primary" id="downloadAppTop">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
     <span data-i18n="downloadApp">Descarcă pentru GitHub</span>
   </button>
 </header>
@@ -266,25 +283,38 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     </div>
   </div>
 
-  <div id="libNotice" class="notice" hidden role="status"></div>
+  <div id="libNotice" class="notice" hidden="" role="status"></div>
+
+  <div class="card installcard" id="installCard">
+    <div class="installmark" aria-hidden="true"><span>P</span></div>
+    <div class="grow">
+      <strong id="installCardTitle">Instalează pe telefon</strong>
+      <p class="muted small" id="installCardSub">Ca aplicație adevărată: iconiță proprie, ecran complet și funcționare offline după prima deschidere.</p>
+      <p class="muted small" id="installState"></p>
+    </div>
+    <button type="button" class="btn primary" id="installBtn">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>
+      <span data-i18n="installApp">Instalează aplicația</span>
+    </button>
+  </div>
 
   <div class="drop" id="dropZone" style="margin-top:1rem">
-    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"/></svg>
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5"></path></svg>
     <p class="big" data-i18n="dropTitle">Trage un PDF aici sau alege-l de pe dispozitiv</p>
     <p class="muted small" data-i18n="dropSub">Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.</p>
     <div class="row" style="justify-content:center;margin-top:.7rem">
       <label class="btn primary" for="fileInput" style="min-height:2.5rem">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
         <span data-i18n="choosePdf">Alege PDF</span>
       </label>
-      <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple class="sr-only" style="position:absolute;opacity:0;width:1px;height:1px">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple="" class="sr-only" style="position:absolute;opacity:0;width:1px;height:1px">
       <button type="button" class="btn" id="makeTestDoc" data-i18n="testDoc">Creează document de test</button>
     </div>
   </div>
 
   <div class="libtools">
     <div class="searchbox">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       <input type="search" id="libSearch" data-i18n-ph="searchDocs" placeholder="Caută în bibliotecă…" data-i18n-aria="searchDocs" aria-label="Caută în bibliotecă">
     </div>
     <span class="muted small" id="libCount"></span>
@@ -298,7 +328,7 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
     <button type="button" class="btn small" id="viewToggle" aria-pressed="false" data-i18n="listView">Listă</button>
   </div>
   <div class="docgrid" id="docGrid"></div>
-  <div class="empty" id="libEmpty" hidden>
+  <div class="empty" id="libEmpty" hidden="">
     <p style="margin:.2rem 0"><strong data-i18n="emptyTitle">Biblioteca este goală</strong></p>
     <p class="small" style="margin:.2rem 0" data-i18n="emptySub">Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.</p>
   </div>
@@ -306,20 +336,44 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
   <h2 data-i18n="ghTitle">Cum o pui pe GitHub (manual)</h2>
   <div class="card">
     <ol class="steps">
-      <li data-i18n-html="gh1">Apasă <strong>„Descarcă pentru GitHub”</strong> — primești un singur fișier, <code>index.html</code>, care conține toată aplicația.</li>
+      <li data-i18n-html="gh1">Apasă <strong>„Descarcă pachetul PWA”</strong> — primești o arhivă <code>pdf-reader-pwa.zip</code> cu 6 fișiere. Dezarhiveaz-o. Pe telefon, dacă dezarhivarea e grea, descarcă fișierele unul câte unul cu butoanele de sub pași.</li>
       <li data-i18n-html="gh2">Deschide repo-ul tău <a href="https://github.com/uituculuci009-del/PDF-READER" target="_blank" rel="noopener">PDF-READER</a> și apasă <strong>Add file → Upload files</strong>.</li>
-      <li data-i18n-html="gh3">Trage fișierul <code>index.html</code> descărcat. Pentru că are același nume ca cel vechi, GitHub îl înlocuiește.</li>
+      <li data-i18n-html="gh3">Urcă <strong>toate cele 6 fișiere</strong>, direct în rădăcina repo-ului (nu într-un folder): <code>index.html</code>, <code>manifest.webmanifest</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code> și <code>icon-maskable-512.png</code>. Fișierele cu același nume ca cele vechi sunt înlocuite automat. Fără manifest, service worker (<code>sw.js</code>) și iconițe, telefonul nu oferă instalarea.</li>
       <li data-i18n-html="gh4">Apasă <strong>Commit changes</strong>.</li>
       <li data-i18n-html="gh5">Dacă pagina nu e activă încă: <strong>Settings → Pages → Build and deployment</strong>, alege <strong>Deploy from a branch</strong>, ramura <code>main</code> și folderul <code>/ (root)</code>, apoi <strong>Save</strong>. Adresa publică apare tot acolo, în Settings → Pages.</li>
-      <li data-i18n-html="gh6">Așteaptă 1–2 minute și reîncarcă pagina publică. Gata — aplicația merge direct din GitHub Pages.</li>
+      <li data-i18n-html="gh6">Așteaptă 1–2 minute, apoi deschide adresa publică <strong>pe telefon, în Chrome (Android) sau Safari (iPhone)</strong> și reîncarcă pagina o dată. Dacă încă vezi versiunea veche, închide fila și redeschide adresa — e cache-ul browserului.</li>
     </ol>
     <div class="row" style="margin-top:.8rem">
       <button type="button" class="btn primary" id="downloadApp2">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <span data-i18n="downloadIndex">Descarcă index.html</span>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
+        <span data-i18n="downloadPwa">Descarcă pachetul PWA (.zip)</span>
       </button>
       <span class="muted small" data-i18n="ghNote">Pe GitHub, biblioteca se salvează în browserul fiecărui dispozitiv — nu se sincronizează între telefon și calculator. Exportă documentele importante ca să le păstrezi.</span>
     </div>
+    <p class="muted small" style="margin:.9rem 0 0" data-i18n="pwaIndividual">Sau descarcă fișierele PWA unul câte unul și urcă-le pe toate în repo:</p>
+    <div class="pwa-files">
+      <button type="button" class="btn small" data-pwa-file="index.html"><code>index.html</code></button>
+      <button type="button" class="btn small" data-pwa-file="manifest.webmanifest"><code>manifest.webmanifest</code></button>
+      <button type="button" class="btn small" data-pwa-file="sw.js"><code>sw.js</code></button>
+      <button type="button" class="btn small" data-pwa-file="icon-192.png"><code>icon-192.png</code></button>
+      <button type="button" class="btn small" data-pwa-file="icon-512.png"><code>icon-512.png</code></button>
+      <button type="button" class="btn small" data-pwa-file="icon-maskable-512.png"><code>icon-maskable-512.png</code></button>
+    </div>
+  </div>
+
+  <h2 data-i18n="installHowTitle">Cum o instalezi pe telefon (după upload)</h2>
+  <div class="card">
+    <div class="install-cols">
+      <div>
+        <strong data-i18n="androidTitle">Android — Chrome</strong>
+        <div data-i18n-html="androidSteps"></div>
+      </div>
+      <div>
+        <strong data-i18n="iosTitle">iPhone — Safari</strong>
+        <div data-i18n-html="iosSteps"></div>
+      </div>
+    </div>
+    <p class="muted small" style="margin:.6rem 0 0" data-i18n="installNote">După instalare, aplicația se deschide pe tot ecranul, cu iconița ei, și merge și fără internet (după prima deschidere online). Documentele rămân salvate pe telefon, în aplicație.</p>
   </div>
 
   <h2 data-i18n="featTitle">Ce poate face</h2>
@@ -334,81 +388,82 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <li data-i18n="feat7">Cuprins, semne de carte proprii, panou cu toate adnotările și informații despre document.</li>
       <li data-i18n="feat8">Ștampile, notițe, săgeți, elipse și imagini pe pagină; export avansat cu numere de pagină și filigran, text extras și pagină ca imagine PNG.</li>
       <li data-i18n="feat9">Mod de citire nocturn/sepia, ecran complet, temă clară/întunecată și scurtături de tastatură.</li>
+      <li data-i18n="feat10">Instalabilă ca aplicație (PWA) de pe GitHub Pages: iconiță proprie, ecran complet și funcționare offline.</li>
     </ul>
   </div>
 </main>
 
 <!-- ============ EDITOR ============ -->
-<main class="view" id="editorView" hidden>
+<main class="view" id="editorView" hidden="">
   <div class="toolbar">
     <div class="trow">
       <button type="button" class="btn small" id="backBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
         <span data-i18n="library">Bibliotecă</span>
       </button>
       <span id="docTitle"></span>
       <span id="saveState" role="status"></span>
       <div class="spacer"></div>
       <button type="button" class="btn small" id="docMenuBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
         <span data-i18n="docTools">Instrumente document</span>
       </button>
       <button type="button" class="btn small" id="shareBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"></path><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"></path></svg>
         <span data-i18n="share">Trimite</span>
       </button>
       <button type="button" class="btn small primary" id="exportBtn">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg>
         <span data-i18n="exportPdf">Export PDF</span>
       </button>
     </div>
     <div class="trow" role="toolbar" aria-label="Tools">
       <button type="button" class="toolbtn" data-tool="scroll" aria-pressed="true">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"></path></svg>
         <span data-i18n="toolScroll">Derulare</span></button>
       <button type="button" class="toolbtn" data-tool="pen" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"/><path d="m12.5 6.5 5 5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"></path><path d="m12.5 6.5 5 5"></path></svg>
         <span data-i18n="toolPen">Creion</span></button>
       <button type="button" class="toolbtn" data-tool="highlighter" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-4.5 4.5V20h4.5L13.5 15.5"/><path d="m13 5 6 6-4 4-6-6z"/><path d="M5 22h14"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-4.5 4.5V20h4.5L13.5 15.5"></path><path d="m13 5 6 6-4 4-6-6z"></path><path d="M5 22h14"></path></svg>
         <span data-i18n="toolMarker">Marker</span></button>
       <button type="button" class="toolbtn" data-tool="eraser" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 20-3.5-3.5a1.4 1.4 0 0 1 0-2L14 4l6 6-8.5 8.5"/><path d="M7 20h13"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 20-3.5-3.5a1.4 1.4 0 0 1 0-2L14 4l6 6-8.5 8.5"></path><path d="M7 20h13"></path></svg>
         <span data-i18n="toolEraser">Radieră</span></button>
       <button type="button" class="toolbtn" data-tool="text" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16m-3 0h6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16m-3 0h6"></path></svg>
         <span data-i18n="toolText">Text</span></button>
       <button type="button" class="toolbtn" data-tool="rect" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"></rect></svg>
         <span data-i18n="toolRect">Dreptunghi</span></button>
       <button type="button" class="toolbtn" data-tool="line" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5"></path></svg>
         <span data-i18n="toolLine">Linie</span></button>
       <button type="button" class="toolbtn" data-tool="signature" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-8 5-11 6-11 1.6 0-.6 9 1 9 1.2 0 2.4-6 4-6 1.4 0 1 4 3 4h4"/><path d="M3 21h18"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-8 5-11 6-11 1.6 0-.6 9 1 9 1.2 0 2.4-6 4-6 1.4 0 1 4 3 4h4"></path><path d="M3 21h18"></path></svg>
         <span data-i18n="toolSign">Semnătură</span></button>
       <button type="button" class="toolbtn" data-tool="ellipse" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"></ellipse></svg>
         <span data-i18n="toolEllipse">Elipsă</span></button>
       <button type="button" class="toolbtn" data-tool="arrow" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M11 5h8v8"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M11 5h8v8"></path></svg>
         <span data-i18n="toolArrow">Săgeată</span></button>
       <button type="button" class="toolbtn" data-tool="note" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14l-5 4H5z"/><path d="M19 17h-5v4M8 8h8M8 12h5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14l-5 4H5z"></path><path d="M19 17h-5v4M8 8h8M8 12h5"></path></svg>
         <span data-i18n="toolNote">Notiță</span></button>
       <button type="button" class="toolbtn" data-tool="stamp" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 1 6 0c0 2-1 3-1 5h-4c0-2-1-3-1-5z"/><path d="M5 20h14M7 16h10v4H7z"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 1 6 0c0 2-1 3-1 5h-4c0-2-1-3-1-5z"></path><path d="M5 20h14M7 16h10v4H7z"></path></svg>
         <span data-i18n="toolStamp">Ștampilă</span></button>
       <button type="button" class="toolbtn" data-tool="image" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.6"></circle><path d="m5 19 5-5 3 3 3-3 3 3"></path></svg>
         <span data-i18n="toolImage">Imagine</span></button>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="iconbtn" id="undoBtn" data-i18n-aria="undo" aria-label="Anulează">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4"/><path d="M4 10h9a6 6 0 0 1 0 12h-3"/></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 4 10l4 4"></path><path d="M4 10h9a6 6 0 0 1 0 12h-3"></path></svg></button>
       <button type="button" class="iconbtn" id="redoBtn" data-i18n-aria="redo" aria-label="Refă">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 4-4 4"/><path d="M20 10h-9a6 6 0 0 0 0 12h3"/></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 4-4 4"></path><path d="M20 10h-9a6 6 0 0 0 0 12h3"></path></svg></button>
       <button type="button" class="iconbtn" id="clearPageBtn" data-i18n-aria="clearPage" aria-label="Șterge adnotările paginii">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></button>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"></path></svg></button>
     </div>
     <div class="trow">
       <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
@@ -418,49 +473,49 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <label class="small muted" for="textSizeRange" data-i18n="textSize">Text</label>
       <input type="range" id="textSizeRange" min="14" max="64" step="2" value="28">
       <span class="sep" aria-hidden="true"></span>
-      <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
       <span class="zoomval" id="zoomVal">100%</span>
-      <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
       <button type="button" class="btn small" id="zoomFit" data-i18n="fitWidth">Potrivește lățimea</button>
       <button type="button" class="btn small" id="zoomFitPage" data-i18n="fitPage">Potrivește pagina</button>
       <button type="button" class="btn small" id="nightBtn" aria-pressed="false" data-i18n="readingMode">Mod citire</button>
       <button type="button" class="btn small" id="fullscreenBtn" data-i18n="fullscreen">Ecran complet</button>
     </div>
     <div class="trow">
-      <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"></path></svg></button>
       <span class="pagebox">
         <label class="small muted" for="pageInput" data-i18n="page">Pagina</label>
         <input type="number" id="pageInput" min="1" value="1">
         <span class="muted" id="pageTotal">/ 1</span>
       </span>
-      <button type="button" class="iconbtn" id="nextPage" data-i18n-aria="nextPage" aria-label="Pagina următoare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button type="button" class="iconbtn" id="nextPage" data-i18n-aria="nextPage" aria-label="Pagina următoare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></button>
       <button type="button" class="btn small" id="gridBtn" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"></rect><rect x="13" y="4" width="7" height="7"></rect><rect x="4" y="13" width="7" height="7"></rect><rect x="13" y="13" width="7" height="7"></rect></svg>
         <span data-i18n="pages">Pagini</span></button>
       <button type="button" class="btn small" id="sideBtn" aria-pressed="false">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M9 9h6M9 13h6M9 17h4"></path></svg>
         <span data-i18n="panels">Cuprins &amp; adnotări</span></button>
       <button type="button" class="btn small" id="bookmarkBtn" data-i18n-aria="addBookmark" aria-label="Adaugă semn de carte">⚑ <span data-i18n="bookmark">Semn de carte</span></button>
       <div class="searchbox" style="flex:1;min-width:180px">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
         <input type="search" id="docSearch" data-i18n-ph="searchInDoc" placeholder="Caută în document…" data-i18n-aria="searchInDoc" aria-label="Caută în document">
       </div>
       <button type="button" class="btn small" id="docSearchBtn" data-i18n="search">Caută</button>
     </div>
   </div>
 
-  <div class="panel" id="gridPanel" hidden>
+  <div class="panel" id="gridPanel" hidden="">
     <strong data-i18n="pages">Pagini</strong>
     <div class="thumbgrid" id="thumbGrid"></div>
   </div>
-  <div class="panel" id="searchPanel" hidden>
+  <div class="panel" id="searchPanel" hidden="">
     <div class="row"><strong data-i18n="searchResults">Rezultate</strong><span class="muted small" id="searchInfo"></span>
       <div class="spacer"></div>
       <button type="button" class="btn small ghost" id="searchClose" data-i18n="close">Închide</button></div>
     <div class="results" id="searchResults"></div>
   </div>
 
-  <div class="panel" id="sidePanel" hidden>
+  <div class="panel" id="sidePanel" hidden="">
     <div class="tabs" role="tablist">
       <button type="button" data-tab="outline" aria-pressed="true" data-i18n="outline">Cuprins</button>
       <button type="button" data-tab="bookmarks" aria-pressed="false" data-i18n="myBookmarks">Semnele mele</button>
@@ -470,9 +525,9 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <button type="button" class="btn small ghost" id="sideClose" data-i18n="close">Închide</button>
     </div>
     <div id="tab-outline"><div id="outlineList"></div></div>
-    <div id="tab-bookmarks" hidden><div id="bookmarkList"></div></div>
-    <div id="tab-annotations" hidden><div id="annList"></div></div>
-    <div id="tab-info" hidden><dl class="kv" id="infoBox"></dl></div>
+    <div id="tab-bookmarks" hidden=""><div id="bookmarkList"></div></div>
+    <div id="tab-annotations" hidden=""><div id="annList"></div></div>
+    <div id="tab-info" hidden=""><dl class="kv" id="infoBox"></dl></div>
   </div>
 
   <div class="stagewrap" id="stageWrap">
@@ -480,7 +535,7 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <div id="stage">
         <canvas id="pdfCanvas"></canvas>
         <canvas id="annCanvas" class="tool-scroll"></canvas>
-        <div class="loading" id="stageLoading" hidden><div><div class="spinner"></div><span data-i18n="loading">Se încarcă…</span></div></div>
+        <div class="loading" id="stageLoading" hidden=""><div><div class="spinner"></div><span data-i18n="loading">Se încarcă…</span></div></div>
       </div>
     </div>
   </div>
@@ -510,8 +565,8 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
 <script>
 (function(){
 "use strict";
-/* Snapshot of the untouched page, used by "Download for GitHub" so the
-   exported file is a clean, standalone copy of this very app. */
+/* Snapshot of the untouched page, used by the PWA package download so the
+   exported index.html is a clean, standalone copy of this very app. */
 var SELF_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
 
 var MAX_BYTES = 30 * 1024 * 1024;
@@ -520,18 +575,18 @@ var COLORS = ["#d92d20","#175cd3","#12805c","#f79009","#7a5af8","#111111","#ffff
 
 /* ---------------- i18n ---------------- */
 var I18N = {
-ro:{tagline:"Cititor & editor PDF în browser",downloadApp:"Descarcă pentru GitHub",downloadIndex:"Descarcă index.html",
+ro:{tagline:"Cititor & editor PDF în browser",downloadApp:"Descarcă pachetul PWA",downloadIndex:"Descarcă index.html",
 libTitle:"Biblioteca ta PDF",libLead:"Încarcă un PDF, citește-l, desenează și scrie peste pagini, semnează-l și exportă documentul întreg. Totul se procesează local, în browser — fișierele nu sunt trimise pe niciun server.",
 dropTitle:"Trage un PDF aici sau alege-l de pe dispozitiv",dropSub:"Maximum 30 MB. Biblioteca și adnotările se salvează în acest browser, pe acest dispozitiv.",
 choosePdf:"Alege PDF",testDoc:"Creează document de test",searchDocs:"Caută în bibliotecă…",
 emptyTitle:"Biblioteca este goală",emptySub:"Încarcă primul PDF de mai sus sau creează documentul de test ca să încerci instrumentele.",
-ghTitle:"Cum o pui pe GitHub (manual)",
-gh1:"Apasă <strong>„Descarcă pentru GitHub”</strong> — primești un singur fișier, <code>index.html</code>, care conține toată aplicația.",
+ghTitle:"Cum o pui pe GitHub (manual) — versiunea instalabilă PWA",
+gh1:"Apasă <strong>„Descarcă pachetul PWA”</strong> — primești o arhivă <code>pdf-reader-pwa.zip</code> cu 6 fișiere. Dezarhiveaz-o. Pe telefon, dacă dezarhivarea e grea, descarcă fișierele unul câte unul cu butoanele de sub pași.",
 gh2:"Deschide repo-ul tău <a href=\"https://github.com/uituculuci009-del/PDF-READER\" target=\"_blank\" rel=\"noopener\">PDF-READER</a> și apasă <strong>Add file → Upload files</strong>.",
-gh3:"Trage fișierul <code>index.html</code> descărcat. Pentru că are același nume ca cel vechi, GitHub îl înlocuiește.",
+gh3:"Urcă <strong>toate cele 6 fișiere</strong>, direct în rădăcina repo-ului (nu într-un folder): <code>index.html</code>, <code>manifest.webmanifest</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code> și <code>icon-maskable-512.png</code>. Fișierele cu același nume ca cele vechi sunt înlocuite automat. Fără manifest, service worker (<code>sw.js</code>) și iconițe, telefonul nu oferă instalarea.",
 gh4:"Apasă <strong>Commit changes</strong>.",
 gh5:"Dacă pagina nu e activă încă: <strong>Settings → Pages → Build and deployment</strong>, alege <strong>Deploy from a branch</strong>, ramura <code>main</code> și folderul <code>/ (root)</code>, apoi <strong>Save</strong>. Adresa publică apare tot acolo, în Settings → Pages.",
-gh6:"Așteaptă 1–2 minute și reîncarcă pagina publică. Gata — aplicația merge direct din GitHub Pages.",
+gh6:"Așteaptă 1–2 minute, apoi deschide adresa publică <strong>pe telefon, în Chrome (Android) sau Safari (iPhone)</strong> și reîncarcă pagina o dată. Dacă încă vezi versiunea veche, închide fila și redeschide adresa — e cache-ul browserului.",
 ghNote:"Pe GitHub, biblioteca se salvează în browserul fiecărui dispozitiv — nu se sincronizează între telefon și calculator. Exportă documentele importante ca să le păstrezi.",
 featTitle:"Ce poate face",
 feat1:"Adnotări salvate per pagină — nu se pierd la navigare sau zoom.",
@@ -569,7 +624,7 @@ shareFallback:"Trimiterea directă nu e disponibilă aici — PDF-ul s-a descăr
 searching:"Se caută…",foundOn:function(n){return n===1?"1 rezultat":n+" rezultate";},
 noFound:"Nimic găsit pentru această căutare.",inAnnotation:"în adnotarea ta",onPage:function(p){return "Pagina "+p;},
 testDocName:"Document de test.pdf",testCreated:"Documentul de test a fost creat și deschis.",
-downloaded:"index.html descărcat — urcă-l în repo-ul PDF-READER (Add file → Upload files).",
+downloaded:"Pachetul PWA (.zip) s-a descărcat — dezarhivează-l și urcă toate cele 6 fișiere în repo-ul PDF-READER.",
 annotCount:function(n){return n===1?"1 adnotare":n+" adnotări";},theme:"Temă clară / întunecată",shortcuts:"Scurtături de tastatură",
 statDocs:"documente",statPages:"pagini în total",statAnns:"adnotări",statSize:"spațiu folosit",
 sortBy:"Sortează biblioteca",sortRecent:"Cele mai recente",sortName:"Nume A–Z",sortSize:"Mărime",sortPages:"Număr de pagini",
@@ -578,6 +633,30 @@ feat6:"Gestionare pagini: rotire, duplicare, ștergere, pagină nouă, îmbinare
 feat7:"Cuprins, semne de carte proprii, panou cu toate adnotările și informații despre document.",
 feat8:"Ștampile, notițe, săgeți, elipse și imagini pe pagină; export avansat cu numere de pagină și filigran, text extras și pagină ca imagine PNG.",
 feat9:"Mod de citire nocturn/sepia, ecran complet, temă clară/întunecată și scurtături de tastatură.",
+feat10:"Instalabilă ca aplicație (PWA) de pe GitHub Pages: iconiță proprie, ecran complet și funcționare offline.",
+downloadPwa:"Descarcă pachetul PWA (.zip)",
+pwaIndividual:"Sau descarcă fișierele PWA unul câte unul și urcă-le pe toate în repo:",
+pwaPreparing:"Se pregătește pachetul PWA…",
+pwaFileDownloaded:function(n){return n+" s-a descărcat — urcă-l în repo, lângă celelalte fișiere PWA.";},
+pwaErr:"Pachetul PWA nu a putut fi creat. Reîncarcă pagina și încearcă din nou.",
+installApp:"Instalează aplicația",
+installTitle:"Instalează pe telefon",
+installSub:"Ca aplicație adevărată: iconiță proprie, ecran complet și funcționare offline după prima deschidere.",
+installReady:"Browserul e pregătit: apasă „Instalează aplicația” și confirmă.",
+installHint:"Dacă butonul nu pornește instalarea aici, deschide adresa GitHub Pages pe telefon — acolo apare instalarea.",
+installIosHint:"Pe iPhone: deschide adresa în Safari, apasă Partajare, apoi „Adaugă pe ecranul principal”.",
+offlineReady:"Modul offline e activ: aplicația merge și fără internet.",
+installedTitle:"Aplicația este instalată",
+installedSub:"O deschizi de pe ecranul principal, pe tot ecranul. Documentele rămân salvate pe acest dispozitiv.",
+installedToast:"PDF Reader a fost instalat pe telefon. 🎉",
+installHowTitle:"Cum o instalezi pe telefon (după upload)",
+androidTitle:"Android — Chrome",
+iosTitle:"iPhone — Safari",
+androidSteps:"<ol class='steps'><li>Deschide adresa GitHub Pages în <strong>Chrome</strong> și așteaptă să se încarce complet.</li><li>Apasă butonul <strong>„Instalează aplicația”</strong> din aplicație. Dacă nu apare, apasă meniul <strong>⋮</strong> din Chrome.</li><li>Alege <strong>Instalează aplicația</strong> (sau „Adaugă pe ecranul principal”) și confirmă cu <strong>Instalează</strong>.</li><li>Iconița PDF Reader apare pe ecranul principal, ca la o aplicație normală.</li></ol>",
+iosSteps:"<ol class='steps'><li>Deschide adresa GitHub Pages în <strong>Safari</strong> (pe iPhone instalarea merge doar din Safari).</li><li>Apasă butonul <strong>Partajare</strong> (pătratul cu săgeată în sus).</li><li>Derulează și alege <strong>„Adaugă pe ecranul principal”</strong>, apoi <strong>Adaugă</strong>.</li><li>Iconița PDF Reader apare pe ecranul principal și se deschide pe tot ecranul.</li></ol>",
+installNote:"După instalare, aplicația se deschide pe tot ecranul, cu iconița ei, și merge și fără internet (după prima deschidere online). Documentele rămân salvate pe telefon, în aplicație.",
+installModalTitle:"Instalează PDF Reader",
+installModalSub:"Instalarea merge de la adresa publică GitHub Pages, după ce ai urcat toate cele 6 fișiere PWA în repo. Aici, în previzualizare, browserul nu poate instala aplicația — urmează pașii de mai jos pe telefon.",
 toolEllipse:"Elipsă",toolArrow:"Săgeată",toolNote:"Notiță",toolStamp:"Ștampilă",toolImage:"Imagine",
 docTools:"Instrumente document",fitPage:"Potrivește pagina",readingMode:"Mod citire",fullscreen:"Ecran complet",
 panels:"Cuprins & adnotări",bookmark:"Semn de carte",addBookmark:"Adaugă semn de carte pentru pagina curentă",
@@ -613,18 +692,18 @@ readNormal:"Mod citire: normal",readNight:"Mod citire: nocturn",readSepia:"Mod c
 duplicated:"Document duplicat.",progressWord:"citit"
 
 },
-en:{tagline:"In-browser PDF reader & editor",downloadApp:"Download for GitHub",downloadIndex:"Download index.html",
+en:{tagline:"In-browser PDF reader & editor",downloadApp:"Download PWA package",downloadIndex:"Download index.html",
 libTitle:"Your PDF library",libLead:"Upload a PDF, read it, draw and write over its pages, sign it and export the whole document. Everything is processed locally in your browser — files are never sent to a server.",
 dropTitle:"Drop a PDF here or pick one from your device",dropSub:"Maximum 30 MB. The library and annotations are saved in this browser, on this device.",
 choosePdf:"Choose PDF",testDoc:"Create test document",searchDocs:"Search the library…",
 emptyTitle:"The library is empty",emptySub:"Upload your first PDF above, or create the test document to try the tools.",
-ghTitle:"How to put it on GitHub (manually)",
-gh1:"Press <strong>“Download for GitHub”</strong> — you get a single file, <code>index.html</code>, containing the whole app.",
+ghTitle:"How to put it on GitHub (manually) — installable PWA version",
+gh1:"Press <strong>“Download PWA package”</strong> — you get a <code>pdf-reader-pwa.zip</code> archive with 6 files. Unzip it. On a phone, if unzipping is awkward, download the files one by one with the buttons below the steps.",
 gh2:"Open your <a href=\"https://github.com/uituculuci009-del/PDF-READER\" target=\"_blank\" rel=\"noopener\">PDF-READER</a> repository and press <strong>Add file → Upload files</strong>.",
-gh3:"Drop in the downloaded <code>index.html</code>. Since it has the same name as the old one, GitHub replaces it.",
+gh3:"Upload <strong>all 6 files</strong>, straight into the repository root (not inside a folder): <code>index.html</code>, <code>manifest.webmanifest</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code> and <code>icon-maskable-512.png</code>. Files with the same name as the old ones are replaced automatically. Without the manifest, the service worker (<code>sw.js</code>) and the icons, the phone will not offer installation.",
 gh4:"Press <strong>Commit changes</strong>.",
 gh5:"If the page is not live yet: <strong>Settings → Pages → Build and deployment</strong>, choose <strong>Deploy from a branch</strong>, branch <code>main</code> and folder <code>/ (root)</code>, then <strong>Save</strong>. The public address is shown there, in Settings → Pages.",
-gh6:"Wait 1–2 minutes and reload the public page. Done — the app runs straight from GitHub Pages.",
+gh6:"Wait 1–2 minutes, then open the public address <strong>on your phone, in Chrome (Android) or Safari (iPhone)</strong>, and reload once. If you still see the old version, close the tab and reopen the address — that is the browser cache.",
 ghNote:"On GitHub, the library is saved in each device's browser — it does not sync between phone and computer. Export important documents to keep them.",
 featTitle:"What it can do",
 feat1:"Annotations saved per page — they survive navigation and zoom.",
@@ -662,7 +741,7 @@ shareFallback:"Direct sending is not available here — the PDF was downloaded; 
 searching:"Searching…",foundOn:function(n){return n===1?"1 result":n+" results";},
 noFound:"Nothing found for this search.",inAnnotation:"in your annotation",onPage:function(p){return "Page "+p;},
 testDocName:"Test document.pdf",testCreated:"The test document was created and opened.",
-downloaded:"index.html downloaded — upload it to the PDF-READER repo (Add file → Upload files).",
+downloaded:"PWA package (.zip) downloaded — unzip it and upload all 6 files to the PDF-READER repo.",
 annotCount:function(n){return n===1?"1 annotation":n+" annotations";},theme:"Light / dark theme",shortcuts:"Keyboard shortcuts",
 statDocs:"documents",statPages:"total pages",statAnns:"annotations",statSize:"storage used",
 sortBy:"Sort library",sortRecent:"Most recent",sortName:"Name A–Z",sortSize:"Size",sortPages:"Page count",
@@ -671,6 +750,30 @@ feat6:"Page management: rotate, duplicate, delete, insert blank page, merge anot
 feat7:"Table of contents, your own bookmarks, a panel with all annotations and document information.",
 feat8:"Stamps, sticky notes, arrows, ellipses and images on the page; advanced export with page numbers and watermark, text extraction and page as PNG image.",
 feat9:"Night/sepia reading mode, fullscreen, light/dark theme and keyboard shortcuts.",
+feat10:"Installable as an app (PWA) from GitHub Pages: its own icon, fullscreen and offline use.",
+downloadPwa:"Download PWA package (.zip)",
+pwaIndividual:"Or download the PWA files one by one and upload them all to the repo:",
+pwaPreparing:"Preparing the PWA package…",
+pwaFileDownloaded:function(n){return n+" downloaded — upload it to the repo, next to the other PWA files.";},
+pwaErr:"The PWA package could not be created. Reload the page and try again.",
+installApp:"Install the app",
+installTitle:"Install on your phone",
+installSub:"Like a real app: its own icon, fullscreen, and offline use after the first open.",
+installReady:"Your browser is ready: press “Install the app” and confirm.",
+installHint:"If the button does not start installation here, open the GitHub Pages address on your phone — installation appears there.",
+installIosHint:"On iPhone: open the address in Safari, tap Share, then “Add to Home Screen”.",
+offlineReady:"Offline mode is active: the app also works without internet.",
+installedTitle:"The app is installed",
+installedSub:"Open it from your home screen, fullscreen. Documents stay saved on this device.",
+installedToast:"PDF Reader was installed on your phone. 🎉",
+installHowTitle:"How to install it on your phone (after uploading)",
+androidTitle:"Android — Chrome",
+iosTitle:"iPhone — Safari",
+androidSteps:"<ol class='steps'><li>Open the GitHub Pages address in <strong>Chrome</strong> and let it load fully.</li><li>Press the <strong>“Install the app”</strong> button in the app. If it does not appear, open Chrome's <strong>⋮</strong> menu.</li><li>Choose <strong>Install app</strong> (or “Add to Home screen”) and confirm with <strong>Install</strong>.</li><li>The PDF Reader icon appears on your home screen, like a normal app.</li></ol>",
+iosSteps:"<ol class='steps'><li>Open the GitHub Pages address in <strong>Safari</strong> (on iPhone, installation only works from Safari).</li><li>Tap the <strong>Share</strong> button (the square with an up arrow).</li><li>Scroll and choose <strong>“Add to Home Screen”</strong>, then <strong>Add</strong>.</li><li>The PDF Reader icon appears on your home screen and opens fullscreen.</li></ol>",
+installNote:"Once installed, the app opens fullscreen with its own icon and also works without internet (after the first online open). Documents stay saved on the phone, inside the app.",
+installModalTitle:"Install PDF Reader",
+installModalSub:"Installation works from the public GitHub Pages address, after you upload all 6 PWA files to the repo. Here in the preview the browser cannot install the app — follow the steps below on your phone.",
 toolEllipse:"Ellipse",toolArrow:"Arrow",toolNote:"Note",toolStamp:"Stamp",toolImage:"Image",
 docTools:"Document tools",fitPage:"Fit page",readingMode:"Reading mode",fullscreen:"Fullscreen",
 panels:"Contents & notes",bookmark:"Bookmark",addBookmark:"Bookmark the current page",
@@ -725,6 +828,7 @@ function applyLang(){
   var vt=document.getElementById("viewToggle");
   if(vt&&typeof listView!=="undefined") vt.textContent=t(listView?"gridView":"listView");
   renderLibrary();
+  if(typeof updateInstallUI==="function") updateInstallUI();
   if(typeof updateStatus==="function") updateStatus();
 }
 document.getElementById("langRo").addEventListener("click",function(){lang="ro";applyLang();});
@@ -1131,13 +1235,340 @@ function makeTestPdf(){
   });
 }
 
-/* ---------------- download this app for GitHub ---------------- */
-function downloadApp(){
-  downloadBlob(new Blob([SELF_HTML],{type:"text/html;charset=utf-8"}),"index.html");
-  toast(t("downloaded"));
+/* ---------------- PWA: installable package for GitHub Pages ----------------
+   A phone only offers "Install app" when the site serves, next to
+   index.html: a web app manifest, a service worker (sw.js) and PNG icons
+   (192 + 512). Those cannot live inside a single HTML file, so the
+   download below builds the whole package in the browser: a .zip with
+   index.html (with the manifest/icon links injected), manifest.webmanifest,
+   sw.js and the three icons, all ready to upload to the repo root. */
+var PWA_HEAD = '<link rel="manifest" href="manifest.webmanifest">\n' +
+  '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n' +
+  '<link rel="apple-touch-icon" href="icon-192.png">';
+function pwaIndexHtml(){
+  if(SELF_HTML.indexOf('rel="manifest"') !== -1) return SELF_HTML; /* already the PWA copy */
+  return SELF_HTML.replace("<!-- pwa-head -->", PWA_HEAD);
 }
-$("downloadAppTop").addEventListener("click",downloadApp);
-$("downloadApp2").addEventListener("click",downloadApp);
+function pwaManifest(){
+  return JSON.stringify({
+    name: "PDF Reader",
+    short_name: "PDF Reader",
+    description: "Cititor și editor PDF în browser: bibliotecă, adnotări, semnătură și export. / In-browser PDF reader and editor.",
+    lang: "ro",
+    dir: "ltr",
+    id: "./index.html",
+    start_url: "./index.html",
+    scope: "./",
+    display: "standalone",
+    display_override: ["standalone", "minimal-ui"],
+    orientation: "any",
+    background_color: "#0e1622",
+    theme_color: "#0e1622",
+    categories: ["productivity", "utilities"],
+    icons: [
+      { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+    ]
+  }, null, 2) + "\n";
+}
+function pwaServiceWorker(){
+  return [
+    "/* PDF Reader — service worker: instalare ca aplicație + funcționare offline.",
+    "   Când urci o versiune nouă a aplicației, mărește numărul din CACHE (v4, v5...)",
+    "   ca telefoanele să primească fișierele noi. / Bump CACHE on each new release. */",
+    'var CACHE = "pdf-reader-v3";',
+    'var CORE = ["./", "./index.html", "./manifest.webmanifest",',
+    '  "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];',
+    "/* Librăriile PDF de pe CDN, salvate din prima deschidere pentru offline. */",
+    "var CDN = [",
+    '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",',
+    '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
+    '  "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",',
+    '  "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js",',
+    '  "https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf"',
+    "];",
+    'self.addEventListener("install", function(e){',
+    "  e.waitUntil(caches.open(CACHE).then(function(c){",
+    "    return c.addAll(CORE).then(function(){",
+    "      return Promise.all(CDN.map(function(u){ return c.add(u).catch(function(){}); }));",
+    "    });",
+    "  }).then(function(){ return self.skipWaiting(); }));",
+    "});",
+    'self.addEventListener("activate", function(e){',
+    "  e.waitUntil(caches.keys().then(function(keys){",
+    "    return Promise.all(keys.map(function(k){",
+    "      return k === CACHE ? null : caches.delete(k);",
+    "    }));",
+    "  }).then(function(){ return self.clients.claim(); }));",
+    "});",
+    'self.addEventListener("fetch", function(e){',
+    '  if(e.request.method !== "GET") return;',
+    "  var url = new URL(e.request.url);",
+    '  if(e.request.mode === "navigate"){',
+    "    /* Pagina: întâi rețeaua (versiune nouă imediat), offline din cache. */",
+    "    e.respondWith(fetch(e.request).then(function(r){",
+    "      var copy = r.clone();",
+    "      caches.open(CACHE).then(function(c){ c.put(\"./index.html\", copy); });",
+    "      return r;",
+    "    }).catch(function(){",
+    '      return caches.match("./index.html").then(function(r){ return r || caches.match("./"); });',
+    "    }));",
+    "    return;",
+    "  }",
+    "  /* Restul (iconițe, manifest, librării CDN): din cache, actualizat în fundal. */",
+    "  e.respondWith(caches.match(e.request).then(function(cached){",
+    "    var network = fetch(e.request).then(function(r){",
+    "      if(r && (r.ok || r.type === \"opaque\")){",
+    "        var copy = r.clone();",
+    "        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });",
+    "      }",
+    "      return r;",
+    "    }).catch(function(){ return cached; });",
+    "    return cached || network;",
+    "  }));",
+    "});",
+    ""
+  ].join("\n");
+}
+/* App icon drawn on canvas: dark tile, red document, white P. */
+function pwaIconBlob(size, maskable){
+  return new Promise(function(resolve, reject){
+    var c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    var x = c.getContext("2d");
+    x.fillStyle = "#0e1622";
+    x.fillRect(0, 0, size, size);
+    var dw = size * (maskable ? 0.40 : 0.48);   /* document width */
+    var dh = dw * 1.28;                          /* document height */
+    var dx = (size - dw) / 2, dy = (size - dh) / 2;
+    var r = dw * 0.10, fold = dw * 0.30;
+    x.beginPath();
+    x.moveTo(dx + r, dy);
+    x.lineTo(dx + dw - fold, dy);
+    x.lineTo(dx + dw, dy + fold);
+    x.lineTo(dx + dw, dy + dh - r);
+    x.quadraticCurveTo(dx + dw, dy + dh, dx + dw - r, dy + dh);
+    x.lineTo(dx + r, dy + dh);
+    x.quadraticCurveTo(dx, dy + dh, dx, dy + dh - r);
+    x.lineTo(dx, dy + r);
+    x.quadraticCurveTo(dx, dy, dx + r, dy);
+    x.closePath();
+    x.fillStyle = "#d92d20";
+    x.fill();
+    /* folded corner */
+    x.beginPath();
+    x.moveTo(dx + dw - fold, dy);
+    x.lineTo(dx + dw, dy + fold);
+    x.lineTo(dx + dw - fold, dy + fold);
+    x.closePath();
+    x.fillStyle = "rgba(255,255,255,.85)";
+    x.fill();
+    /* letter P */
+    x.fillStyle = "#ffffff";
+    x.font = "900 " + Math.round(dw * 0.72) + "px Arial, sans-serif";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText("P", size / 2, dy + dh * 0.40);
+    /* text lines under the P */
+    x.fillStyle = "rgba(255,255,255,.85)";
+    var lw = dw * 0.52, lh = Math.max(3, dw * 0.055);
+    [0.70, 0.82].forEach(function(f){
+      var w = f === 0.82 ? lw * 0.68 : lw;
+      x.beginPath();
+      if(x.roundRect) x.roundRect(size / 2 - w / 2, dy + dh * f, w, lh, lh / 2);
+      else x.rect(size / 2 - w / 2, dy + dh * f, w, lh);
+      x.fill();
+    });
+    if(c.toBlob) c.toBlob(function(b){ b ? resolve(b) : reject(new Error("icon")); }, "image/png");
+    else reject(new Error("icon"));
+  });
+}
+/* Minimal ZIP writer (stored, no compression) — enough for 6 small files. */
+var CRC_TABLE = null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE = [];
+    for(var n = 0; n < 256; n++){
+      var c = n;
+      for(var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for(var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files){
+  var enc = new TextEncoder();
+  var chunks = [], central = [], offset = 0;
+  var now = new Date();
+  var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+  var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) |
+    (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+  files.forEach(function(f){
+    var name = enc.encode(f.name);
+    var crc = crc32(f.data);
+    var head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 20, true);
+    head.setUint16(6, 0x0800, true); /* UTF-8 names */
+    head.setUint16(8, 0, true);      /* stored */
+    head.setUint16(10, dosTime, true);
+    head.setUint16(12, dosDate, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, f.data.length, true);
+    head.setUint32(22, f.data.length, true);
+    head.setUint16(26, name.length, true);
+    head.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(head.buffer), name, f.data);
+    var cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, f.data.length, true);
+    cen.setUint32(24, f.data.length, true);
+    cen.setUint16(28, name.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), name);
+    offset += 30 + name.length + f.data.length;
+  });
+  var centralSize = central.reduce(function(a, c){ return a + c.length; }, 0);
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type: "application/zip" });
+}
+var pwaFilesPromise = null;
+function pwaFiles(){
+  if(pwaFilesPromise) return pwaFilesPromise;
+  var enc = new TextEncoder();
+  function bytesOf(blob){
+    return blob.arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+  }
+  pwaFilesPromise = Promise.all([
+    pwaIconBlob(192, false), pwaIconBlob(512, false), pwaIconBlob(512, true)
+  ]).then(function(icons){
+    return Promise.all(icons.map(bytesOf)).then(function(iconBytes){
+      return [
+        { name: "index.html", type: "text/html;charset=utf-8", data: enc.encode(pwaIndexHtml()) },
+        { name: "manifest.webmanifest", type: "application/manifest+json;charset=utf-8", data: enc.encode(pwaManifest()) },
+        { name: "sw.js", type: "text/javascript;charset=utf-8", data: enc.encode(pwaServiceWorker()) },
+        { name: "icon-192.png", type: "image/png", data: iconBytes[0] },
+        { name: "icon-512.png", type: "image/png", data: iconBytes[1] },
+        { name: "icon-maskable-512.png", type: "image/png", data: iconBytes[2] }
+      ];
+    });
+  });
+  return pwaFilesPromise;
+}
+function downloadApp(){
+  toast(t("pwaPreparing"));
+  pwaFiles().then(function(files){
+    downloadBlob(makeZip(files), "pdf-reader-pwa.zip");
+    toast(t("downloaded"));
+  }).catch(function(){ toast(t("pwaErr")); });
+}
+$("downloadAppTop").addEventListener("click", downloadApp);
+$("downloadApp2").addEventListener("click", downloadApp);
+document.querySelectorAll("[data-pwa-file]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var name = btn.getAttribute("data-pwa-file");
+    toast(t("pwaPreparing"));
+    pwaFiles().then(function(files){
+      var f = files.filter(function(x){ return x.name === name; })[0];
+      if(!f) throw new Error(name);
+      downloadBlob(new Blob([f.data], { type: f.type }), f.name);
+      toast(t("pwaFileDownloaded")(f.name));
+    }).catch(function(){ toast(t("pwaErr")); });
+  });
+});
+
+/* ---------------- install prompt ---------------- */
+var deferredInstall = null;
+var swReady = false;
+function isStandaloneApp(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+}
+function isIosDevice(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function updateInstallUI(){
+  var title = $("installCardTitle"), sub = $("installCardSub"),
+      state = $("installState"), btn = $("installBtn"), top = $("installBtnTop");
+  if(!title || !btn) return;
+  var installed = isStandaloneApp();
+  title.textContent = t(installed ? "installedTitle" : "installTitle");
+  sub.textContent = t(installed ? "installedSub" : "installSub");
+  btn.hidden = installed;
+  if(top) top.hidden = installed || !deferredInstall;
+  state.textContent = installed ? "" :
+    deferredInstall ? t("installReady") :
+    isIosDevice() ? t("installIosHint") :
+    swReady ? t("offlineReady") : t("installHint");
+}
+function showInstallHelp(){
+  openModal(function(box, close){
+    box.innerHTML = "<h2>" + esc(t("installModalTitle")) + "</h2>" +
+      "<p class='muted'>" + esc(t("installModalSub")) + "</p>" +
+      "<strong>" + esc(t("androidTitle")) + "</strong>" + t("androidSteps") +
+      "<strong>" + esc(t("iosTitle")) + "</strong>" + t("iosSteps") +
+      "<p class='muted small'>" + esc(t("installNote")) + "</p>" +
+      "<div class='actions'><button type='button' class='btn primary' data-x='ok'>" +
+      esc(t("close")) + "</button></div>";
+    box.querySelector("[data-x=ok]").addEventListener("click", function(){ close(true); });
+    /* Long help text: start at the title, not scrolled to the close button. */
+    box.setAttribute("tabindex", "-1");
+    setTimeout(function(){ box.scrollTop = 0; box.focus({ preventScroll: true }); }, 60);
+  });
+}
+function installApp(){
+  if(isStandaloneApp()){ toast(t("installedTitle")); return; }
+  if(!deferredInstall){ showInstallHelp(); return; }
+  var promptEvent = deferredInstall;
+  deferredInstall = null;
+  promptEvent.prompt();
+  if(promptEvent.userChoice){
+    promptEvent.userChoice.then(function(choice){
+      if(!choice || choice.outcome !== "accepted") updateInstallUI();
+    }).catch(function(){ updateInstallUI(); });
+  }
+  updateInstallUI();
+}
+$("installBtn").addEventListener("click", installApp);
+$("installBtnTop").addEventListener("click", installApp);
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  deferredInstall = e;
+  updateInstallUI();
+});
+window.addEventListener("appinstalled", function(){
+  deferredInstall = null;
+  updateInstallUI();
+  toast(t("installedToast"));
+});
+/* Register the service worker only in the uploaded PWA copy, where the
+   manifest link (and sw.js next to index.html) actually exists. */
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0 &&
+   document.querySelector('link[rel="manifest"]')){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      swReady = true;
+      updateInstallUI();
+      if(reg && reg.update) reg.update().catch(function(){});
+    }).catch(function(){ /* not installable here; the app still works */ });
+  });
+}
 $("libSearch").addEventListener("input",renderLibrary);
 $("libSort").addEventListener("change",function(e){ libSortMode=e.target.value; renderLibrary(); });
 $("favFilter").addEventListener("click",function(){
@@ -2500,6 +2931,4 @@ applyLang();
 loadLibrary();
 if(!window.pdfjsLib||!window.PDFLib) noticeKey("errLib","error");
 })();
-</script>
-</body>
-</html>
+</script></body></html>
