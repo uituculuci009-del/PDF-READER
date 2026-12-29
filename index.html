@@ -20,6 +20,12 @@
   --line:#d7dee9; --accent:#d92d20; --accent-ink:#ffffff; --accent-soft:#fdecea;
   --ok:#12805c; --warn:#b54708; --shadow:0 10px 30px rgba(23,32,46,.14);
   --radius:14px;
+  /* Whole-page zoom: set from JS. 1 = normal size. The header, toolbars,
+     status bar, panels, dialogs AND the PDF page all scale together,
+     exactly like zooming the whole page in the browser — never the PDF alone.
+     Screen-height sizes below are written as calc(Ndvh/var(--app-zoom)) so
+     the editor still fills exactly one screen at any zoom. */
+  --app-zoom:1;
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#0b1017; --surface:#141d29; --surface2:#1a2534; --ink:#e8eef6; --muted:#9db0c6;
@@ -37,6 +43,10 @@ body{
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg); color:var(--ink); line-height:1.45;
   padding-bottom:var(--bottom-pad);
+  /* zoom (not transform) reflows the layout at the larger/smaller size, so
+     text stays sharp, bars wrap instead of being cut off, and the responsive
+     sizes below keep applying — on phones and laptops alike. */
+  zoom:var(--app-zoom);
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:2.25rem;cursor:pointer}
@@ -122,12 +132,29 @@ a{color:var(--accent);font-weight:650}
 
 /* ---------- editor ---------- */
 #editorView{max-width:none;padding:0;display:flex;flex-direction:column;
-  height:calc(100dvh - var(--headerH,57px) - var(--bottom-pad));min-height:0}
+  height:calc(calc(100dvh/var(--app-zoom)) - var(--headerH,57px) - var(--bottom-pad));min-height:0;
+  /* one finger scrolls the bars/panels natively; a two-finger pinch is
+     delivered to the app so it can zoom the WHOLE page (see JS), including
+     when the fingers start on the toolbar or status bar, not only the PDF */
+  touch-action:pan-x pan-y}
 .toolbar{
-  flex:0 1 auto;overflow-y:auto;max-height:52dvh;z-index:35;background:var(--surface);border-bottom:1px solid var(--line);
+  flex:0 1 auto;overflow-y:auto;max-height:calc(52dvh/var(--app-zoom));z-index:35;background:var(--surface);border-bottom:1px solid var(--line);
   padding:.45rem .6rem;display:flex;flex-direction:column;gap:.45rem;
 }
-#toolbarToggle{display:none}
+/* slim top handle: all tools live hidden inside it, tap to show / hide them */
+#toolbarHandle{
+  flex:none;width:100%;min-height:2.4rem;display:flex;align-items:center;justify-content:center;gap:.5rem;
+  background:#0e1622;color:#b9c8da;border:0;border-bottom:1px solid #24344a;padding:.35rem .8rem;
+  font-weight:700;font-size:.88rem;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#toolbarHandle:hover,#toolbarHandle:active{background:#16233a;color:#eef3fa}
+#toolbarHandle svg.ic{width:18px;height:18px}
+#toolbarHandle .chev{transition:transform .2s ease}
+#toolbarHandle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+#editorView.tools-collapsed .toolbar{display:none}
+.toolbar{animation:toolsIn .22s ease}
+@keyframes toolsIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.toolbar{animation:none}#toolbarHandle .chev{transition:none}}
 .docsearchbox{flex:1;min-width:180px}
 .trow{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .trow .sep{width:1px;align-self:stretch;background:var(--line);margin:0 .15rem}
@@ -149,11 +176,11 @@ input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
 #saveState{font-size:.82rem;color:var(--muted)}
 #saveState.saved{color:var(--ok)}
 
-.stagewrap{flex:1 1 auto;min-height:180px;display:flex;background:#3a4453;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+.stagewrap{flex:1 1 auto;min-height:min(180px,calc(28dvh/var(--app-zoom)));display:flex;background:#3a4453;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
 @media (prefers-color-scheme:dark){.stagewrap{background-color:#11161f}}
 #stageScroll{flex:1 1 auto;width:100%;overflow:auto;min-height:0;padding:14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#editorView:fullscreen{background:var(--bg);height:100dvh}
-.panel{flex:0 1 auto;overflow-y:auto;max-height:40dvh}
+#editorView:fullscreen{background:var(--bg);height:calc(100dvh/var(--app-zoom))}
+.panel{flex:0 1 auto;overflow-y:auto;max-height:calc(40dvh/var(--app-zoom))}
 #stage{position:relative;margin:0 auto;background:#fff;box-shadow:var(--shadow);width:fit-content}
 #pdfCanvas{display:block}
 #annCanvas{position:absolute;inset:0;display:block}
@@ -170,14 +197,14 @@ input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
 .panel .results{display:flex;flex-direction:column;gap:.4rem;max-height:240px;overflow:auto;margin-top:.5rem}
 .result{text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:.5rem .7rem;width:100%}
 .result b{color:var(--accent)}
-.thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.7rem;margin-top:.6rem;max-height:50dvh;overflow:auto}
+.thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.7rem;margin-top:.6rem;max-height:calc(50dvh/var(--app-zoom));overflow:auto}
 .thumbcell{border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:.4rem;text-align:center;font-size:.8rem;font-weight:700;color:var(--muted)}
 .thumbcell canvas{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
 .thumbcell.current{border-color:var(--accent);color:var(--accent)}
 
 /* modal */
 .modalback{position:fixed;inset:0;background:rgba(10,15,22,.55);z-index:80;display:grid;place-items:center;padding:1rem}
-.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);max-width:520px;width:100%;padding:1.1rem;max-height:90dvh;overflow:auto}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);max-width:520px;width:100%;padding:1.1rem;max-height:calc(90dvh/var(--app-zoom));overflow:auto}
 .modal h2{margin-top:0}
 .modal textarea,.modal input[type="text"],.modal input[type="password"]{
   width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:.6rem;min-height:2.6rem;
@@ -187,7 +214,7 @@ input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
 .toast{
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + var(--bottom-pad));
   background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:16px;font-weight:650;z-index:90;box-shadow:var(--shadow);
-  max-width:min(92vw,480px);text-align:center;
+  max-width:min(calc(92vw/var(--app-zoom)),480px);text-align:center;
 }
 footer{max-width:1180px;margin:0 auto;padding:0 .8rem 2.5rem;color:var(--muted);font-size:.86rem}
 .hero{background:linear-gradient(135deg,#101c2c,#1a2f47 60%,#3a1d1a);color:#eef3fa;border-radius:18px;padding:1.3rem 1.2rem 1.1rem;margin-bottom:1rem;box-shadow:var(--shadow)}
@@ -278,22 +305,18 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
   .tgroup .glabel{display:none}
   .installcard .grow{min-width:0}
   .modalback{padding:.6rem}
-  .modal{padding:.9rem;max-height:92dvh}
+  .modal{padding:.9rem;max-height:calc(92dvh/var(--app-zoom))}
   .thumbgrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.5rem}
   .tabs button{padding:.3rem .6rem;font-size:.88rem}
   /* editor: compact bars, the PDF page gets all the height that is left */
-  .toolbar{padding:.35rem .45rem;gap:.35rem;max-height:48dvh}
+  .toolbar{padding:.35rem .45rem;gap:.35rem;max-height:calc(48dvh/var(--app-zoom))}
   .trow{gap:.3rem}
   .trow-main{flex-wrap:nowrap}
   .trow-main .spacer,#saveState{display:none}
   #docTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
   #backBtn span,#docMenuBtn span,#shareBtn span,#exportBtn span,#sideBtn span,#bookmarkBtn span{display:none}
   #backBtn,#docMenuBtn,#shareBtn,#exportBtn{flex:none;padding:.3rem .5rem;min-height:2.5rem}
-  #toolbarToggle{display:inline-flex;flex:none;width:2.5rem;height:2.5rem;min-height:2.5rem;align-items:center;justify-content:center;
-    border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:0}
-  #toolbarToggle[aria-expanded="false"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  #editorView.tools-collapsed .trow-tools,#editorView.tools-collapsed .trow-style,
-  #editorView.tools-collapsed .trow-nav{display:none}
+  #toolbarHandle{min-height:2.65rem;font-size:.94rem}
   .trow-tools{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}
   .trow-tools .sep{display:none}
   .trow-tools .toolbtn{min-width:0;width:auto;height:2.6rem;padding:.25rem .1rem;justify-content:center}
@@ -317,8 +340,8 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
   .docsearchbox{flex:1 1 8rem;min-width:0}
   .docsearchbox input{min-height:2.4rem}
   #stageScroll{padding:8px}
-  .stagewrap{min-height:150px}
-  .panel{padding:.55rem .6rem;max-height:36dvh}
+  .stagewrap{min-height:min(150px,calc(26dvh/var(--app-zoom)))}
+  .panel{padding:.55rem .6rem;max-height:calc(36dvh/var(--app-zoom))}
   .statusbar{flex-wrap:nowrap;gap:.7rem;padding:.35rem .6rem;font-size:.78rem;white-space:nowrap;overflow:hidden}
   .statusbar>span:nth-child(3),#stTool{display:none}
 }
@@ -329,6 +352,103 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
 }
 @media (min-width:701px) and (max-height:500px){
   .docgrid{grid-template-columns:repeat(2,1fr)}
+}
+/* ---------- all screen sizes: phones, tablets, laptops, large monitors ----------
+   The page sizes itself automatically at every width (and when the whole
+   page is zoomed, the layout reflows into the matching size below). */
+/* large phone / small tablet portrait */
+@media (min-width:560px) and (max-width:700px){
+  .docgrid{grid-template-columns:repeat(2,1fr)}
+  .doc .thumb{height:104px}
+}
+/* tablet and small laptop */
+@media (min-width:701px) and (max-width:1024px){
+  input,select,textarea{font-size:16px}
+  header.top{padding:.5rem .75rem;gap:.5rem}
+  .brand{font-size:1rem}
+  main{padding:.85rem .75rem 2.5rem}
+  .hero{padding:1.05rem 1rem .95rem}
+  .hero h1{font-size:1.42rem}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+  .stat{min-width:0}
+  .docgrid{grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr))}
+  .toolbar{padding:.4rem .55rem;max-height:calc(46dvh/var(--app-zoom))}
+  .trow{gap:.35rem}
+  .toolbtn{min-width:3rem;padding:.3rem .42rem;font-size:.66rem}
+  .toolbtn svg.ic{width:18px;height:18px}
+  input[type="range"]{width:84px}
+  #stageScroll{padding:10px}
+  .panel{max-height:calc(38dvh/var(--app-zoom))}
+  .statusbar{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:.8rem}
+  #stTool{display:none}
+  .thumbgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+@media (min-width:701px) and (max-width:860px){
+  .brand small{display:none}
+  #installBtnTop span{display:none}
+  #shortcutsBtn{display:none}
+}
+/* laptop */
+@media (min-width:1025px) and (max-width:1440px){
+  main,footer{max-width:1120px}
+  .docgrid{grid-template-columns:repeat(auto-fill,minmax(min(258px,100%),1fr))}
+  .toolbar{max-height:calc(48dvh/var(--app-zoom))}
+  .toolbtn{min-width:3.25rem}
+  #stageScroll{padding:14px}
+}
+/* large monitor */
+@media (min-width:1441px){
+  main,footer{max-width:1360px}
+  main{padding:1.25rem 1rem 3.5rem}
+  .hero{padding:1.6rem 1.5rem 1.35rem}
+  .hero h1{font-size:1.9rem}
+  .stat b{font-size:1.4rem}
+  .docgrid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:1rem}
+  .doc .thumb{height:140px}
+  .toolbar{padding:.55rem .9rem}
+  .toolbtn{min-width:3.8rem;font-size:.75rem}
+  #stageScroll{padding:20px}
+  .modal{max-width:560px}
+}
+/* very small phone */
+@media (max-width:340px){
+  header.top{gap:.3rem;padding:.4rem .4rem}
+  .brand{font-size:.86rem;gap:.3rem}
+  .brand .mark{width:26px;height:26px;font-size:.78rem}
+  .seg button{padding:.25rem .38rem;font-size:.85rem;min-height:2rem}
+  header.top .iconbtn{width:2.1rem;height:2.1rem;min-height:2.1rem}
+  main{padding:.55rem .45rem 1.8rem}
+  .hero h1{font-size:1.1rem}
+  .trow-tools{grid-template-columns:repeat(6,1fr)}
+  .swatch{width:1.4rem;height:1.4rem;min-height:1.4rem}
+  .zoomval{min-width:2.35rem;font-size:.8rem}
+  .statusbar{gap:.5rem;font-size:.72rem}
+  #stSaved{display:none}
+}
+/* short screens: phone landscape and short laptop windows */
+@media (max-height:500px){
+  header.top{padding:.35rem .6rem}
+  .brand small{display:none}
+  .brand .mark{width:28px;height:28px}
+  main{padding-top:.6rem}
+  .hero{padding:.75rem .9rem .65rem;margin-bottom:.65rem}
+  .hero h1{font-size:1.2rem}
+  .stats{margin-top:.55rem}
+  #toolbarHandle{min-height:2.25rem}
+  .toolbar{max-height:calc(44dvh/var(--app-zoom))}
+  .panel{max-height:calc(34dvh/var(--app-zoom))}
+  .stagewrap{min-height:min(120px,calc(24dvh/var(--app-zoom)))}
+  .statusbar{padding:.3rem .6rem}
+  .modal{max-height:calc(94dvh/var(--app-zoom))}
+}
+/* while the whole page is zoomed in, bars wrap onto extra rows instead of
+   running off the edge of the screen (classes set from JS) */
+html.app-zoomed header.top{flex-wrap:wrap}
+html.app-zoomed .statusbar{flex-wrap:wrap;white-space:normal}
+@media (max-width:700px){
+  html.app-zoomed .trow-main{flex-wrap:wrap}
+  html.app-zoomed .trow-tools{grid-template-columns:repeat(6,1fr)}
+  html.app-zoomed-more .trow-tools{grid-template-columns:repeat(4,1fr)}
 }
 </style>
 </head>
@@ -406,8 +526,13 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
 </main>
 
 <!-- ============ EDITOR ============ -->
-<main class="view" id="editorView" hidden>
-  <div class="toolbar">
+<main class="view tools-collapsed" id="editorView" hidden>
+  <button type="button" id="toolbarHandle" aria-expanded="false" aria-controls="editorToolbar" aria-label="Arată / ascunde instrumentele">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>
+    <span id="toolbarHandleLabel">Apasă pentru instrumente</span>
+    <svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="toolbar" id="editorToolbar">
     <div class="trow trow-main">
       <button type="button" class="btn small" id="backBtn">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -427,9 +552,6 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <button type="button" class="btn small primary" id="exportBtn">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span data-i18n="exportPdf">Export PDF</span>
-      </button>
-      <button type="button" id="toolbarToggle" aria-expanded="true" aria-label="Arată / ascunde instrumentele">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>
       </button>
     </div>
     <div class="trow trow-tools" role="toolbar" aria-label="Tools">
@@ -603,14 +725,14 @@ featTitle:"Ce poate face",
 feat1:"Adnotări salvate per pagină — nu se pierd la navigare sau zoom.",
 feat2:"Exportul salvează documentul întreg, cu paginile originale și textul selectabil, nu doar pagina curentă ca imagine.",
 feat3:"Creion, marker, radieră, text, dreptunghi, linie și semnătură, cu culori, grosimi și undo/redo.",
-feat4:"Zoom fit-to-width și pinch, salt la pagină, grilă de pagini și căutare în textul PDF-ului.",
+feat4:"Zoom pe toată pagina (instrumente + PDF împreună), pinch cu două degete, salt la pagină, grilă de pagini și căutare în textul PDF-ului.",
 feat5:"Mesaje clare pentru fișiere corupte, protejate cu parolă sau prea mari.",
 library:"Bibliotecă",share:"Trimite",exportPdf:"Export PDF",
 toolScroll:"Derulare",toolPen:"Creion",toolMarker:"Marker",toolEraser:"Radieră",toolText:"Text",toolRect:"Dreptunghi",toolLine:"Linie",toolSign:"Semnătură",
 undo:"Anulează",redo:"Refă",clearPage:"Șterge adnotările paginii",customColor:"Culoare personalizată",
-thickness:"Grosime",textSize:"Text",fitWidth:"Automat",toolsToggle:"Arată / ascunde instrumentele",prevPage:"Pagina anterioară",nextPage:"Pagina următoare",
+thickness:"Grosime",textSize:"Text",fitWidth:"Automat",toolsToggle:"Arată / ascunde instrumentele",toolsShow:"Apasă pentru instrumente",toolsHide:"Ascunde instrumentele",prevPage:"Pagina anterioară",nextPage:"Pagina următoare",
 page:"Pagina",pages:"Pagini",searchInDoc:"Caută în document…",search:"Caută",searchResults:"Rezultate",close:"Închide",
-loading:"Se încarcă…",editorHint:"Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete faci pinch-zoom. Adnotările se salvează automat, per pagină, în acest browser.",
+loading:"Se încarcă…",editorHint:"Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete mărești toată pagina, instrumentele și PDF-ul împreună. Adnotările se salvează automat, per pagină, în acest browser.",
 footerNote:"PDF Reader rulează complet în browser: documentele și adnotările rămân pe dispozitivul tău. Ștergerea datelor browserului șterge și biblioteca — exportă documentele importante.",
 open:"Deschide",rename:"Redenumește",del:"Șterge",pagesWord:"pagini",pageWord:"pagină",lastPage:"ultima pagină",updated:"actualizat",
 docsCount:function(n){return n===1?"1 document":n+" documente";},
@@ -720,14 +842,14 @@ featTitle:"What it can do",
 feat1:"Annotations saved per page — they survive navigation and zoom.",
 feat2:"Export saves the whole document with the original pages and selectable text, not just the current page as an image.",
 feat3:"Pen, highlighter, eraser, text, rectangle, line and signature, with colors, thicknesses and undo/redo.",
-feat4:"Fit-to-width and pinch zoom, page jump, page grid and search inside the PDF text.",
+feat4:"Whole-page zoom (tools + PDF together), two-finger pinch, page jump, page grid and search inside the PDF text.",
 feat5:"Clear messages for corrupt, password-protected or oversized files.",
 library:"Library",share:"Send",exportPdf:"Export PDF",
 toolScroll:"Scroll",toolPen:"Pen",toolMarker:"Marker",toolEraser:"Eraser",toolText:"Text",toolRect:"Rectangle",toolLine:"Line",toolSign:"Signature",
 undo:"Undo",redo:"Redo",clearPage:"Clear this page's annotations",customColor:"Custom color",
-thickness:"Thickness",textSize:"Text",fitWidth:"Auto",toolsToggle:"Show / hide tools",prevPage:"Previous page",nextPage:"Next page",
+thickness:"Thickness",textSize:"Text",fitWidth:"Auto",toolsToggle:"Show / hide tools",toolsShow:"Tap for tools",toolsHide:"Hide tools",prevPage:"Previous page",nextPage:"Next page",
 page:"Page",pages:"Pages",searchInDoc:"Search in document…",search:"Search",searchResults:"Results",close:"Close",
-loading:"Loading…",editorHint:"Tip: the Scroll tool moves the page; pinch with two fingers to zoom. Annotations save automatically, per page, in this browser.",
+loading:"Loading…",editorHint:"Tip: the Scroll tool moves the page; pinch with two fingers to zoom the whole page, tools and PDF together. Annotations save automatically, per page, in this browser.",
 footerNote:"PDF Reader runs entirely in your browser: documents and annotations stay on your device. Clearing browser data also clears the library — export important documents.",
 open:"Open",rename:"Rename",del:"Delete",pagesWord:"pages",pageWord:"page",lastPage:"last page",updated:"updated",
 docsCount:function(n){return n===1?"1 document":n+" documents";},
@@ -830,11 +952,13 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
   document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
   [["backBtn","library"],["docMenuBtn","docTools"],["shareBtn","share"],["exportBtn","exportPdf"],
-   ["gridBtn","pages"],["sideBtn","panels"],["installBtnTop","installApp"],["toolbarToggle","toolsToggle"]
+   ["gridBtn","pages"],["sideBtn","panels"],["installBtnTop","installApp"],["toolbarHandle","toolsToggle"]
   ].forEach(function(pair){
     var el=document.getElementById(pair[0]);
     if(el){ el.setAttribute("aria-label",t(pair[1])); el.title=t(pair[1]); }
   });
+  var th=document.getElementById("toolbarHandle"), thl=document.getElementById("toolbarHandleLabel");
+  if(th&&thl) thl.textContent=t(th.getAttribute("aria-expanded")==="true"?"toolsHide":"toolsShow");
   document.querySelectorAll(".toolbtn").forEach(function(b){
     var sp=b.querySelector("[data-i18n]");
     if(sp){ b.setAttribute("aria-label",t(sp.getAttribute("data-i18n"))); b.title=t(sp.getAttribute("data-i18n")); }
@@ -1607,8 +1731,23 @@ $("viewToggle").addEventListener("click",function(){
 var cur=null;        /* current record (with bytes) */
 var pdfDoc=null;     /* pdf.js document */
 var pageNum=1, pageCount=1;
-var zoom=1;          /* relative to fit-width */
+var zoom=1;          /* whole-page zoom, relative to fit-width */
 var fitMode="width"; /* width = auto-fit phone/screen width | page = whole page | manual */
+/* The zoom scales the ENTIRE page — header, toolbar handle, tools, panels,
+   status bar and the PDF together — via the CSS `zoom` on <body>
+   (--app-zoom). It is capped so the bars stay usable at extreme PDF zoom;
+   past the cap the PDF itself keeps growing. Browsers without CSS zoom
+   (very old) fall back to scaling the PDF only, as before. */
+var appZoom=1;
+var APP_ZOOM_OK=!!(window.CSS&&CSS.supports&&CSS.supports("zoom","1.25"));
+function appZoomFor(z){ return APP_ZOOM_OK?Math.min(2.5,Math.max(0.5,z)):1; }
+function applyAppZoom(){
+  appZoom=appZoomFor(zoom);
+  document.documentElement.style.setProperty("--app-zoom",String(appZoom));
+  document.documentElement.classList.toggle("app-zoomed",appZoom>1.15);
+  document.documentElement.classList.toggle("app-zoomed-more",appZoom>1.8);
+  syncHeaderH();
+}
 var lastStageW=0,lastStageH=0,stageResizeTimer=null;
 var tool="scroll", color="#d92d20", thickness=3, textSize=28;
 var pagePt={w:595,h:842};
@@ -1738,11 +1877,10 @@ function openEditor(rec,pdf){
   if(!cur.bookmarks) cur.bookmarks=[];
   pdfDoc=pdf; pageCount=pdf.numPages;
   pageNum=Math.min(Math.max(1,cur.lastPage||1),pageCount);
-  zoom=1; fitMode="width"; undoStack=[]; redoStack=[]; updateUndoBtns();
+  zoom=1; fitMode="width"; applyAppZoom(); undoStack=[]; redoStack=[]; updateUndoBtns();
   document.body.classList.add("editing");
-  var shortScreen=window.matchMedia&&window.matchMedia("(max-height:680px)").matches;
-  $("editorView").classList.toggle("tools-collapsed",!!shortScreen);
-  $("toolbarToggle").setAttribute("aria-expanded",shortScreen?"false":"true");
+  /* tools start hidden inside the slim top bar; tap it to show them all */
+  setToolsCollapsed(true);
   setTool("scroll");
   $("docTitle").textContent=cur.name;
   $("pageTotal").textContent="/ "+pageCount;
@@ -1763,8 +1901,9 @@ $("backBtn").addEventListener("click",function(){
   saveCurrent().then(function(){
     if(pdfDoc){ try{pdfDoc.destroy();}catch(e){} }
     pdfDoc=null; cur=null;
+    zoom=1; fitMode="width"; applyAppZoom();
     document.body.classList.remove("editing");
-    $("editorView").classList.remove("tools-collapsed");
+    setToolsCollapsed(true);
     $("editorView").hidden=true; $("libraryView").hidden=false;
     loadLibrary();
   });
@@ -1779,8 +1918,25 @@ function stageAvail(){
 }
 function fitScale(){ return stageAvail().w/pagePt.w; }
 function fitPageZoom(){
-  var a=stageAvail();
-  return Math.min(a.w/pagePt.w,a.h/pagePt.h)/fitScale();
+  /* Zoom at which the whole PDF page fits the stage. Measured in physical
+     (on-screen) pixels and solved together with the whole-page zoom, since
+     shrinking the whole page also shrinks the bars and gives the stage more
+     height — the result is stable instead of drifting on every resize. */
+  var sc=$("stageScroll"), rect=sc.getBoundingClientRect();
+  if(!rect.width||!rect.height||!pagePt.w) return 1;
+  var cs=window.getComputedStyle(sc);
+  var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  var padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  var aspect=pagePt.h/pagePt.w;
+  var barsLayout=Math.max(0,(window.innerHeight-rect.height)/Math.max(appZoom,0.01));
+  var z=1;
+  for(var i=0;i<4;i++){
+    var a=appZoomFor(z);
+    var availW=Math.max(160,rect.width-padX*a);
+    var availH=Math.max(120,window.innerHeight-barsLayout*a-padY*a);
+    z=Math.min(1,availH/(availW*aspect));
+  }
+  return Math.max(0.1,z);
 }
 function syncZoomBtns(){
   var f=$("zoomFit"), fp=$("zoomFitPage");
@@ -1788,6 +1944,10 @@ function syncZoomBtns(){
   if(fp) fp.setAttribute("aria-pressed",fitMode==="page"?"true":"false");
 }
 function layoutStage(){
+  /* Apply the whole-page zoom first: the stage's layout width depends on it,
+     so the PDF canvas below is sized for the zoomed page and both the
+     interface and the document end up magnified by the same factor. */
+  applyAppZoom();
   var scale=fitScale()*zoom;
   cssW=Math.round(pagePt.w*scale); cssH=Math.round(pagePt.h*scale);
   var stage=$("stage");
@@ -1817,7 +1977,9 @@ function renderPage(){
     pagePt={w:vp.width,h:vp.height};
     layoutStage();
     var dpr=Math.min(window.devicePixelRatio||1,2);
-    var pxW=Math.min(Math.round(cssW*dpr),2600);
+    /* cssW is in layout pixels; on screen the page is appZoom times larger,
+       so render that many more pixels to keep the zoomed page sharp */
+    var pxW=Math.min(Math.round(cssW*dpr*appZoom),2600);
     var scale=pxW/pagePt.w;
     var viewport=page.getViewport({scale:scale});
     var pc=$("pdfCanvas"), ac=$("annCanvas");
@@ -1851,7 +2013,7 @@ document.addEventListener("keydown",function(e){
   var tag=(e.target&&e.target.tagName)||"";
   if(tag==="INPUT"||tag==="TEXTAREA") return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){ e.preventDefault(); $("exportBtn").click(); return; }
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){ e.preventDefault(); $("docSearch").focus(); return; }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){ e.preventDefault(); setToolsCollapsed(false); $("docSearch").focus(); return; }
   if(e.key==="ArrowLeft"||e.key==="PageUp") goToPage(pageNum-1);
   else if(e.key==="ArrowRight"||e.key==="PageDown") goToPage(pageNum+1);
   else if(e.key==="+"||e.key==="=") setZoom(zoom*1.25);
@@ -1896,17 +2058,34 @@ if(window.ResizeObserver){
     if(widthChanged||fitMode==="page") scheduleRefit();
   }).observe(document.getElementById("stageScroll"));
 }
-$("toolbarToggle").addEventListener("click",function(){
-  var ev=$("editorView");
-  var collapsed=ev.classList.toggle("tools-collapsed");
-  this.setAttribute("aria-expanded",collapsed?"false":"true");
+function setToolsCollapsed(collapsed){
+  $("editorView").classList.toggle("tools-collapsed",!!collapsed);
+  $("toolbarHandle").setAttribute("aria-expanded",collapsed?"false":"true");
+  $("toolbarHandleLabel").textContent=t(collapsed?"toolsShow":"toolsHide");
+}
+$("toolbarHandle").addEventListener("click",function(){
+  setToolsCollapsed(!$("editorView").classList.contains("tools-collapsed"));
 });
 
-/* zoom */
-function setZoom(z,mode){
+/* zoom — always the whole page (interface + PDF), never the PDF alone.
+   The point under the fingers (pinch) or the centre of the stage (+/−
+   buttons and keys) stays in place while everything grows around it. */
+function setZoom(z,mode,anchor){
+  var sc=$("stageScroll"), canvas=$("annCanvas"), frac=null, point=null;
+  if(!mode&&canvas&&cssW>0&&!$("editorView").hidden){
+    var r=canvas.getBoundingClientRect(), sr=sc.getBoundingClientRect();
+    point=anchor||{x:sr.left+sr.width/2,y:sr.top+sr.height/2};
+    if(r.width>0&&r.height>0)
+      frac={x:(point.x-r.left)/r.width,y:(point.y-r.top)/r.height};
+  }
   fitMode=mode||"manual";
   zoom=Math.min(5,Math.max(0.1,z));
   layoutStage(); drawAnnotations();
+  if(frac&&point){
+    var r2=canvas.getBoundingClientRect();
+    sc.scrollLeft+=(r2.left+frac.x*r2.width-point.x)/appZoom;
+    sc.scrollTop+=(r2.top+frac.y*r2.height-point.y)/appZoom;
+  }
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(renderPage,160);
 }
@@ -2032,6 +2211,14 @@ function drawOne(ctx,a,sx,sy){
 var pointers=new Map();
 var gesture=null; /* {kind, ann, start, moved, historyPushed} */
 var pinch=null;
+var lastTap=null, lastToggleAt=0; /* double-tap / double-click zoom toggle */
+function toggleTapZoom(x,y){
+  lastToggleAt=Date.now();
+  if(zoom>1.05){
+    setZoom(1,"width");
+    $("stageScroll").scrollLeft=0; $("stageScroll").scrollTop=0;
+  }else setZoom(2,null,{x:x,y:y});
+}
 function posNorm(e){
   var r=$("annCanvas").getBoundingClientRect();
   return { x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),
@@ -2078,14 +2265,17 @@ annCanvas.addEventListener("pointermove",function(e){
   if(pinch&&pointers.size>=2){
     var pts=Array.from(pointers.values());
     var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-    if(pinch.dist>0) setZoom(pinch.zoom*d/pinch.dist);
+    if(pinch.dist>0) setZoom(pinch.zoom*d/pinch.dist,null,
+      {x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2});
     return;
   }
   if(!gesture) return;
   if(gesture.kind==="pan"){
     var sc2=$("stageScroll");
-    sc2.scrollLeft=gesture.sl-(e.clientX-gesture.cx);
-    sc2.scrollTop=gesture.st-(e.clientY-gesture.cy);
+    /* finger movement is in on-screen pixels, scrolling in layout pixels:
+       divide by the whole-page zoom so the page tracks the finger 1:1 */
+    sc2.scrollLeft=gesture.sl-(e.clientX-gesture.cx)/appZoom;
+    sc2.scrollTop=gesture.st-(e.clientY-gesture.cy)/appZoom;
     return;
   }
   var p=posNorm(e);
@@ -2110,7 +2300,17 @@ function endPointer(e){
   if(pointers.size<2) pinch=null;
   if(!gesture||pointers.size>0) return;
   var g=gesture; gesture=null;
-  if(g.kind==="stroke"||g.kind==="rect"||g.kind==="line"){
+  if(g.kind==="pan"){
+    /* a short, still tap with the Scroll tool: two in a row toggle the
+       whole-page zoom (interface + PDF) between fit-width and 200% */
+    if(e.type==="pointerup"&&e.pointerType!=="mouse"&&
+       Math.hypot(e.clientX-g.cx,e.clientY-g.cy)<8){
+      var now=Date.now();
+      if(lastTap&&now-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<44){
+        lastTap=null; toggleTapZoom(e.clientX,e.clientY);
+      }else lastTap={t:now,x:e.clientX,y:e.clientY};
+    }else lastTap=null;
+  }else if(g.kind==="stroke"||g.kind==="rect"||g.kind==="line"){
     var tiny = g.kind==="rect" && (g.ann.w<0.004||g.ann.h<0.004);
     if(!tiny){
       pushHistory(); pageAnns(pageNum).push(g.ann);
@@ -2129,6 +2329,63 @@ function endPointer(e){
 }
 annCanvas.addEventListener("pointerup",endPointer);
 annCanvas.addEventListener("pointercancel",endPointer);
+annCanvas.addEventListener("dblclick",function(e){
+  /* ignore the synthetic dblclick some phones fire after a double-tap */
+  if(tool==="scroll"&&Date.now()-lastToggleAt>600) toggleTapZoom(e.clientX,e.clientY);
+});
+
+/* Two-finger pinch anywhere else in the editor (toolbar, panels, status
+   bar) zooms the whole page too — the same as pinching on the PDF itself.
+   One finger still scrolls/taps normally. */
+var editorPointers=new Map(), editorPinch=null, suppressClickUntil=0;
+(function(){
+  var ed=$("editorView");
+  function track(e){
+    if(e.pointerType==="mouse"||e.target===annCanvas) return false;
+    editorPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    return true;
+  }
+  ed.addEventListener("pointerdown",function(e){
+    if(!track(e)) return;
+    if(editorPointers.size===2){
+      var pts=Array.from(editorPointers.values());
+      editorPinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:zoom};
+      suppressClickUntil=Date.now()+600;
+    }
+  });
+  ed.addEventListener("pointermove",function(e){
+    if(!editorPointers.has(e.pointerId)) return;
+    editorPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(editorPinch&&editorPointers.size>=2){
+      var pts=Array.from(editorPointers.values());
+      var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      if(editorPinch.dist>0) setZoom(editorPinch.zoom*d/editorPinch.dist,null,
+        {x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2});
+      suppressClickUntil=Date.now()+600;
+      e.preventDefault();
+    }
+  });
+  function untrack(e){
+    editorPointers.delete(e.pointerId);
+    if(editorPointers.size<2){
+      if(editorPinch) suppressClickUntil=Date.now()+400;
+      editorPinch=null;
+    }
+  }
+  ed.addEventListener("pointerup",untrack);
+  ed.addEventListener("pointercancel",untrack);
+  ed.addEventListener("click",function(e){
+    if(Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
+  },true);
+})();
+/* iOS Safari would otherwise ALSO pinch-zoom the visual viewport on top of
+   the whole-page zoom above, magnifying twice. In the editor the app zoom
+   is the one that counts; in the library native pinch stays available. */
+["gesturestart","gesturechange"].forEach(function(type){
+  document.addEventListener(type,function(e){
+    if(!$("editorView").hidden) e.preventDefault();
+  },{passive:false});
+});
 
 /* eraser: removes whole annotations it touches */
 function distToSegment(px,py,x1,y1,x2,y2){
