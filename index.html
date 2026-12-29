@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e1622">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,11 +30,13 @@ html[data-theme="dark"]{ --bg:#0b1017; --surface:#141d29; --surface2:#1a2534; --
 html[data-theme="light"]{ --bg:#edf0f5; --surface:#ffffff; --surface2:#f4f6fa; --ink:#17202e; --muted:#5b6b80;
   --line:#d7dee9; --accent:#d92d20; --accent-soft:#fdecea; --shadow:0 10px 30px rgba(23,32,46,.14); color-scheme:light; }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:clip}
+:root{--bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 body{
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   background:var(--bg); color:var(--ink); line-height:1.45;
-  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  padding-bottom:var(--bottom-pad);
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:2.25rem;cursor:pointer}
@@ -103,7 +105,7 @@ h2{font-size:1.12rem;margin:1.4rem 0 .6rem}
 .libtools{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0 .7rem}
 .searchbox{flex:1;min-width:200px;display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 .7rem}
 .searchbox input{flex:1;border:0;background:transparent;min-height:2.5rem;outline:none;min-width:0}
-.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:.8rem}
 .doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem;display:flex;flex-direction:column;gap:.45rem}
 .doc .thumb{height:120px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--accent)}
 .doc .thumb canvas{max-height:120px;max-width:100%}
@@ -119,11 +121,14 @@ code{background:var(--surface2);border:1px solid var(--line);border-radius:6px;p
 a{color:var(--accent);font-weight:650}
 
 /* ---------- editor ---------- */
-#editorView{max-width:none;padding:0}
+#editorView{max-width:none;padding:0;display:flex;flex-direction:column;
+  height:calc(100dvh - var(--headerH,57px) - var(--bottom-pad));min-height:0}
 .toolbar{
-  position:sticky;top:var(--headerH,57px);z-index:35;background:var(--surface);border-bottom:1px solid var(--line);
+  flex:0 1 auto;overflow-y:auto;max-height:52dvh;z-index:35;background:var(--surface);border-bottom:1px solid var(--line);
   padding:.45rem .6rem;display:flex;flex-direction:column;gap:.45rem;
 }
+#toolbarToggle{display:none}
+.docsearchbox{flex:1;min-width:180px}
 .trow{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .trow .sep{width:1px;align-self:stretch;background:var(--line);margin:0 .15rem}
 .toolbtn{
@@ -144,10 +149,11 @@ input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
 #saveState{font-size:.82rem;color:var(--muted)}
 #saveState.saved{color:var(--ok)}
 
-.stagewrap{background:#3a4453;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
+.stagewrap{flex:1 1 auto;min-height:180px;display:flex;background:#3a4453;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px}
 @media (prefers-color-scheme:dark){.stagewrap{background-color:#11161f}}
-#stageScroll{overflow:auto;max-height:calc(100dvh - 200px);min-height:300px;padding:14px}
-#editorView:fullscreen{background:var(--bg);overflow:auto}
+#stageScroll{flex:1 1 auto;width:100%;overflow:auto;min-height:0;padding:14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#editorView:fullscreen{background:var(--bg);height:100dvh}
+.panel{flex:0 1 auto;overflow-y:auto;max-height:40dvh}
 #stage{position:relative;margin:0 auto;background:#fff;box-shadow:var(--shadow);width:fit-content}
 #pdfCanvas{display:block}
 #annCanvas{position:absolute;inset:0;display:block}
@@ -179,7 +185,7 @@ input[type="range"]{width:110px;accent-color:var(--accent);min-height:2.25rem}
 .modal .actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1rem}
 #sigPad{width:100%;height:200px;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
 .toast{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + var(--bottom-pad));
   background:var(--ink);color:var(--bg);padding:.65rem 1rem;border-radius:16px;font-weight:650;z-index:90;box-shadow:var(--shadow);
   max-width:min(92vw,480px);text-align:center;
 }
@@ -204,7 +210,7 @@ select.sortsel{min-height:2.5rem;border:1px solid var(--line);border-radius:10px
 .docgrid.listview .doc .actions{margin-left:auto}
 .tgroup{display:inline-flex;gap:.35rem;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:.3rem}
 .tgroup .glabel{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 .25rem}
-.statusbar{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:#0e1622;color:#b9c8da;padding:.45rem .9rem;font-size:.82rem;position:sticky;bottom:0;z-index:30}
+.statusbar{flex:none;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;background:#0e1622;color:#b9c8da;padding:.45rem .9rem;font-size:.82rem;z-index:30}
 .statusbar b{color:#fff}
 .stagewrap.night #pdfCanvas{filter:invert(.92) hue-rotate(180deg)}
 .stagewrap.sepia #pdfCanvas{filter:sepia(.45) contrast(.96)}
@@ -232,16 +238,97 @@ select.sortsel{min-height:2.5rem;border:1px solid var(--line);border-radius:10px
 @media (max-width:640px){.install-cols{grid-template-columns:1fr}}
 kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.85em;font-family:inherit}
 .shortcuts td{padding:.3rem .6rem .3rem 0}
-@media (max-width:640px){
-  .menu-grid{grid-template-columns:1fr}
-  .hero h1{font-size:1.35rem}
-  .tgroup .glabel{display:none}
-}
-@media (max-width:640px){
-  #stageScroll{max-height:calc(100dvh - 310px);min-height:260px;padding:8px}
-  .toolbtn{min-width:3rem;padding:.3rem .4rem}
+/* ---------- phone / small-screen layout: everything sizes itself to the screen ---------- */
+@media (max-width:700px),(max-height:500px) and (max-width:950px){
+  /* 16px form text stops iOS Safari zooming the whole page on focus */
+  input,select,textarea{font-size:16px}
+  header.top{flex-wrap:nowrap;gap:.4rem;padding:.45rem .55rem}
+  .brand{gap:.4rem;font-size:.98rem;min-width:0;white-space:nowrap}
+  .brand .mark{width:30px;height:30px;border-radius:8px;font-size:.85rem}
   .brand small{display:none}
-  h1{font-size:1.3rem}
+  .seg button{padding:.3rem .55rem;min-height:2.15rem}
+  header.top .iconbtn{width:2.3rem;height:2.3rem;min-height:2.3rem}
+  #shortcutsBtn{display:none}
+  #installBtnTop{padding:.45rem .55rem}
+  #installBtnTop span{display:none}
+  main{padding:.65rem .6rem 2rem}
+  h1{font-size:1.25rem}
+  .hero{padding:.85rem .8rem .75rem;border-radius:14px;margin-bottom:.7rem}
+  .hero h1{font-size:1.22rem;margin-bottom:.1rem}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.6rem}
+  .stat{min-width:0;padding:.4rem .45rem;border-radius:9px}
+  .stat b{font-size:1.02rem}
+  .stat span{display:block;font-size:.64rem;line-height:1.15}
+  .drop{padding:1rem .7rem}
+  .drop svg.ic{width:30px;height:30px}
+  .drop .big{font-size:1rem}
+  .drop .row .btn,.drop .row label.btn{flex:1 1 9rem;justify-content:center;min-height:2.75rem}
+  .libtools{gap:.45rem;margin:.9rem 0 .6rem}
+  .searchbox{min-width:0}
+  .libtools .searchbox{flex:1 1 100%}
+  .libtools .sortsel{flex:1 1 auto;min-width:0}
+  #libCount{order:5}
+  .docgrid{grid-template-columns:1fr;gap:.6rem}
+  .doc{padding:.75rem}
+  .doc .thumb{height:92px}
+  .doc .actions .btn{flex:1 1 auto;justify-content:center}
+  .docgrid.listview .doc .thumb{width:70px;height:56px}
+  .empty{padding:1.2rem .8rem}
+  .menu-grid{grid-template-columns:1fr}
+  .tgroup .glabel{display:none}
+  .installcard .grow{min-width:0}
+  .modalback{padding:.6rem}
+  .modal{padding:.9rem;max-height:92dvh}
+  .thumbgrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.5rem}
+  .tabs button{padding:.3rem .6rem;font-size:.88rem}
+  /* editor: compact bars, the PDF page gets all the height that is left */
+  .toolbar{padding:.35rem .45rem;gap:.35rem;max-height:48dvh}
+  .trow{gap:.3rem}
+  .trow-main{flex-wrap:nowrap}
+  .trow-main .spacer,#saveState{display:none}
+  #docTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+  #backBtn span,#docMenuBtn span,#shareBtn span,#exportBtn span,#sideBtn span,#bookmarkBtn span{display:none}
+  #backBtn,#docMenuBtn,#shareBtn,#exportBtn{flex:none;padding:.3rem .5rem;min-height:2.5rem}
+  #toolbarToggle{display:inline-flex;flex:none;width:2.5rem;height:2.5rem;min-height:2.5rem;align-items:center;justify-content:center;
+    border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:0}
+  #toolbarToggle[aria-expanded="false"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  #editorView.tools-collapsed .trow-tools,#editorView.tools-collapsed .trow-style,
+  #editorView.tools-collapsed .trow-nav{display:none}
+  .trow-tools{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}
+  .trow-tools .sep{display:none}
+  .trow-tools .toolbtn{min-width:0;width:auto;height:2.6rem;padding:.25rem .1rem;justify-content:center}
+  .trow-tools .toolbtn span{display:none}
+  .trow-tools .toolbtn svg.ic{width:20px;height:20px}
+  .trow-tools .iconbtn{width:auto;height:2.6rem;min-height:2.6rem}
+  .trow-style{gap:.3rem}
+  .swatches{gap:.25rem}
+  .swatch{width:1.55rem;height:1.55rem;min-height:1.55rem}
+  input[type="color"]{width:2rem;height:2rem;min-height:2rem}
+  .trow-style label{display:none}
+  input[type="range"]{width:58px;flex:0 1 58px;min-width:44px}
+  .trow-style .sep{display:none}
+  .trow-style .iconbtn{width:2.3rem;height:2.3rem;min-height:2.3rem}
+  .zoomval{min-width:2.7rem;font-size:.85rem}
+  .btn.small{padding:.32rem .5rem;font-size:.85rem;min-height:2.3rem}
+  .trow-nav .iconbtn{width:2.4rem;height:2.4rem;min-height:2.4rem}
+  .pagebox{gap:.25rem}
+  .pagebox label{display:none}
+  .pagebox input{width:3.2rem;min-height:2.4rem}
+  .docsearchbox{flex:1 1 8rem;min-width:0}
+  .docsearchbox input{min-height:2.4rem}
+  #stageScroll{padding:8px}
+  .stagewrap{min-height:150px}
+  .panel{padding:.55rem .6rem;max-height:36dvh}
+  .statusbar{flex-wrap:nowrap;gap:.7rem;padding:.35rem .6rem;font-size:.78rem;white-space:nowrap;overflow:hidden}
+  .statusbar>span:nth-child(3),#stTool{display:none}
+}
+@media (max-width:380px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .brand{font-size:.92rem}
+  .seg button{padding:.3rem .45rem}
+}
+@media (min-width:701px) and (max-height:500px){
+  .docgrid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -321,7 +408,7 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
 <!-- ============ EDITOR ============ -->
 <main class="view" id="editorView" hidden>
   <div class="toolbar">
-    <div class="trow">
+    <div class="trow trow-main">
       <button type="button" class="btn small" id="backBtn">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         <span data-i18n="library">Bibliotecă</span>
@@ -341,8 +428,11 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span data-i18n="exportPdf">Export PDF</span>
       </button>
+      <button type="button" id="toolbarToggle" aria-expanded="true" aria-label="Arată / ascunde instrumentele">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></svg>
+      </button>
     </div>
-    <div class="trow" role="toolbar" aria-label="Tools">
+    <div class="trow trow-tools" role="toolbar" aria-label="Tools">
       <button type="button" class="toolbtn" data-tool="scroll" aria-pressed="true">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.6L4.6 13c-.5-.9.4-1.9 1.3-1.4L8 13"/></svg>
         <span data-i18n="toolScroll">Derulare</span></button>
@@ -390,23 +480,23 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
       <button type="button" class="iconbtn" id="clearPageBtn" data-i18n-aria="clearPage" aria-label="Șterge adnotările paginii">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg></button>
     </div>
-    <div class="trow">
+    <div class="trow trow-style">
       <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
       <input type="color" id="colorPick" value="#d92d20" data-i18n-aria="customColor" aria-label="Culoare personalizată">
       <label class="small muted" for="thickRange" data-i18n="thickness">Grosime</label>
-      <input type="range" id="thickRange" min="1" max="14" step="1" value="3">
+      <input type="range" id="thickRange" min="1" max="14" step="1" value="3" data-i18n-aria="thickness" aria-label="Grosime">
       <label class="small muted" for="textSizeRange" data-i18n="textSize">Text</label>
-      <input type="range" id="textSizeRange" min="14" max="64" step="2" value="28">
+      <input type="range" id="textSizeRange" min="14" max="64" step="2" value="28" data-i18n-aria="textSize" aria-label="Text">
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="iconbtn" id="zoomOut" aria-label="Zoom −"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <span class="zoomval" id="zoomVal">100%</span>
       <button type="button" class="iconbtn" id="zoomIn" aria-label="Zoom +"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button type="button" class="btn small" id="zoomFit" data-i18n="fitWidth">Potrivește lățimea</button>
-      <button type="button" class="btn small" id="zoomFitPage" data-i18n="fitPage">Potrivește pagina</button>
+      <button type="button" class="btn small" id="zoomFit" aria-pressed="true" data-i18n="fitWidth">Automat</button>
+      <button type="button" class="btn small" id="zoomFitPage" aria-pressed="false" data-i18n="fitPage">Pagina întreagă</button>
       <button type="button" class="btn small" id="nightBtn" aria-pressed="false" data-i18n="readingMode">Mod citire</button>
       <button type="button" class="btn small" id="fullscreenBtn" data-i18n="fullscreen">Ecran complet</button>
     </div>
-    <div class="trow">
+    <div class="trow trow-nav">
       <button type="button" class="iconbtn" id="prevPage" data-i18n-aria="prevPage" aria-label="Pagina anterioară"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
       <span class="pagebox">
         <label class="small muted" for="pageInput" data-i18n="page">Pagina</label>
@@ -421,7 +511,7 @@ kbd{background:var(--surface2);border:1px solid var(--line);border-bottom-width:
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
         <span data-i18n="panels">Cuprins &amp; adnotări</span></button>
       <button type="button" class="btn small" id="bookmarkBtn" data-i18n-aria="addBookmark" aria-label="Adaugă semn de carte">⚑ <span data-i18n="bookmark">Semn de carte</span></button>
-      <div class="searchbox" style="flex:1;min-width:180px">
+      <div class="searchbox docsearchbox">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" id="docSearch" data-i18n-ph="searchInDoc" placeholder="Caută în document…" data-i18n-aria="searchInDoc" aria-label="Caută în document">
       </div>
@@ -518,7 +608,7 @@ feat5:"Mesaje clare pentru fișiere corupte, protejate cu parolă sau prea mari.
 library:"Bibliotecă",share:"Trimite",exportPdf:"Export PDF",
 toolScroll:"Derulare",toolPen:"Creion",toolMarker:"Marker",toolEraser:"Radieră",toolText:"Text",toolRect:"Dreptunghi",toolLine:"Linie",toolSign:"Semnătură",
 undo:"Anulează",redo:"Refă",clearPage:"Șterge adnotările paginii",customColor:"Culoare personalizată",
-thickness:"Grosime",textSize:"Text",fitWidth:"Potrivește lățimea",prevPage:"Pagina anterioară",nextPage:"Pagina următoare",
+thickness:"Grosime",textSize:"Text",fitWidth:"Automat",toolsToggle:"Arată / ascunde instrumentele",prevPage:"Pagina anterioară",nextPage:"Pagina următoare",
 page:"Pagina",pages:"Pagini",searchInDoc:"Caută în document…",search:"Caută",searchResults:"Rezultate",close:"Închide",
 loading:"Se încarcă…",editorHint:"Sfat: cu instrumentul Derulare poți mișca pagina; cu două degete faci pinch-zoom. Adnotările se salvează automat, per pagină, în acest browser.",
 footerNote:"PDF Reader rulează complet în browser: documentele și adnotările rămân pe dispozitivul tău. Ștergerea datelor browserului șterge și biblioteca — exportă documentele importante.",
@@ -579,7 +669,7 @@ installNote:"După instalare, aplicația se deschide pe tot ecranul, cu iconița
 installModalTitle:"Instalează PDF Reader",
 installModalSub:"Instalarea merge de la adresa publică GitHub Pages, după ce ai urcat toate cele 6 fișiere PWA în repo. Aici, în previzualizare, browserul nu poate instala aplicația — urmează pașii de mai jos pe telefon.",
 toolEllipse:"Elipsă",toolArrow:"Săgeată",toolNote:"Notiță",toolStamp:"Ștampilă",toolImage:"Imagine",
-docTools:"Instrumente document",fitPage:"Potrivește pagina",readingMode:"Mod citire",fullscreen:"Ecran complet",
+docTools:"Instrumente document",fitPage:"Pagina întreagă",readingMode:"Citire",fullscreen:"Ecran complet",
 panels:"Cuprins & adnotări",bookmark:"Semn de carte",addBookmark:"Adaugă semn de carte pentru pagina curentă",
 outline:"Cuprins",myBookmarks:"Semnele mele",annotationsList:"Adnotări",docInfo:"Informații",pageLower:"pagină",
 noOutline:"Documentul nu are cuprins intern.",noBookmarks:"Niciun semn de carte încă. Apasă „Semn de carte” ca să marchezi pagina curentă.",
@@ -635,7 +725,7 @@ feat5:"Clear messages for corrupt, password-protected or oversized files.",
 library:"Library",share:"Send",exportPdf:"Export PDF",
 toolScroll:"Scroll",toolPen:"Pen",toolMarker:"Marker",toolEraser:"Eraser",toolText:"Text",toolRect:"Rectangle",toolLine:"Line",toolSign:"Signature",
 undo:"Undo",redo:"Redo",clearPage:"Clear this page's annotations",customColor:"Custom color",
-thickness:"Thickness",textSize:"Text",fitWidth:"Fit width",prevPage:"Previous page",nextPage:"Next page",
+thickness:"Thickness",textSize:"Text",fitWidth:"Auto",toolsToggle:"Show / hide tools",prevPage:"Previous page",nextPage:"Next page",
 page:"Page",pages:"Pages",searchInDoc:"Search in document…",search:"Search",searchResults:"Results",close:"Close",
 loading:"Loading…",editorHint:"Tip: the Scroll tool moves the page; pinch with two fingers to zoom. Annotations save automatically, per page, in this browser.",
 footerNote:"PDF Reader runs entirely in your browser: documents and annotations stay on your device. Clearing browser data also clears the library — export important documents.",
@@ -696,7 +786,7 @@ installNote:"Once installed, the app opens fullscreen with its own icon and also
 installModalTitle:"Install PDF Reader",
 installModalSub:"Installation works from the public GitHub Pages address, after you upload all 6 PWA files to the repo. Here in the preview the browser cannot install the app — follow the steps below on your phone.",
 toolEllipse:"Ellipse",toolArrow:"Arrow",toolNote:"Note",toolStamp:"Stamp",toolImage:"Image",
-docTools:"Document tools",fitPage:"Fit page",readingMode:"Reading mode",fullscreen:"Fullscreen",
+docTools:"Document tools",fitPage:"Whole page",readingMode:"Reading",fullscreen:"Fullscreen",
 panels:"Contents & notes",bookmark:"Bookmark",addBookmark:"Bookmark the current page",
 outline:"Contents",myBookmarks:"My bookmarks",annotationsList:"Annotations",docInfo:"Info",pageLower:"page",
 noOutline:"This document has no internal table of contents.",noBookmarks:"No bookmarks yet. Press “Bookmark” to mark the current page.",
@@ -739,6 +829,16 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
   document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+  [["backBtn","library"],["docMenuBtn","docTools"],["shareBtn","share"],["exportBtn","exportPdf"],
+   ["gridBtn","pages"],["sideBtn","panels"],["installBtnTop","installApp"],["toolbarToggle","toolsToggle"]
+  ].forEach(function(pair){
+    var el=document.getElementById(pair[0]);
+    if(el){ el.setAttribute("aria-label",t(pair[1])); el.title=t(pair[1]); }
+  });
+  document.querySelectorAll(".toolbtn").forEach(function(b){
+    var sp=b.querySelector("[data-i18n]");
+    if(sp){ b.setAttribute("aria-label",t(sp.getAttribute("data-i18n"))); b.title=t(sp.getAttribute("data-i18n")); }
+  });
   document.getElementById("langRo").setAttribute("aria-pressed", lang==="ro"?"true":"false");
   document.getElementById("langEn").setAttribute("aria-pressed", lang==="en"?"true":"false");
   try{ localStorage.setItem("pdfReaderLang", lang); }catch(e){}
@@ -1508,6 +1608,8 @@ var cur=null;        /* current record (with bytes) */
 var pdfDoc=null;     /* pdf.js document */
 var pageNum=1, pageCount=1;
 var zoom=1;          /* relative to fit-width */
+var fitMode="width"; /* width = auto-fit phone/screen width | page = whole page | manual */
+var lastStageW=0,lastStageH=0,stageResizeTimer=null;
 var tool="scroll", color="#d92d20", thickness=3, textSize=28;
 var pagePt={w:595,h:842};
 var cssW=0, cssH=0;
@@ -1529,7 +1631,7 @@ function setSaveState(txt,ok){
 function updateStatus(){
   if(!$("stPage")) return;
   $("stPage").textContent=pageNum+" / "+pageCount;
-  $("stZoom").textContent=Math.round(zoom*100)+"%";
+  $("stZoom").textContent=fitMode==="width"?t("fitWidth"):Math.round(zoom*100)+"%";
   $("stAnns").textContent=cur?annotTotal(cur):0;
   var toolKey={scroll:"toolScroll",pen:"toolPen",highlighter:"toolMarker",eraser:"toolEraser",text:"toolText",
     rect:"toolRect",line:"toolLine",signature:"toolSign",ellipse:"toolEllipse",arrow:"toolArrow",
@@ -1636,7 +1738,11 @@ function openEditor(rec,pdf){
   if(!cur.bookmarks) cur.bookmarks=[];
   pdfDoc=pdf; pageCount=pdf.numPages;
   pageNum=Math.min(Math.max(1,cur.lastPage||1),pageCount);
-  zoom=1; undoStack=[]; redoStack=[]; updateUndoBtns();
+  zoom=1; fitMode="width"; undoStack=[]; redoStack=[]; updateUndoBtns();
+  document.body.classList.add("editing");
+  var shortScreen=window.matchMedia&&window.matchMedia("(max-height:680px)").matches;
+  $("editorView").classList.toggle("tools-collapsed",!!shortScreen);
+  $("toolbarToggle").setAttribute("aria-expanded",shortScreen?"false":"true");
   setTool("scroll");
   $("docTitle").textContent=cur.name;
   $("pageTotal").textContent="/ "+pageCount;
@@ -1646,6 +1752,9 @@ function openEditor(rec,pdf){
   $("searchPanel").hidden=true; $("docSearch").value="";
   setSaveState("");
   $("libraryView").hidden=true; $("editorView").hidden=false;
+  syncHeaderH();
+  lastStageW=$("stageScroll").clientWidth; lastStageH=$("stageScroll").clientHeight;
+  $("stageScroll").scrollTop=0; $("stageScroll").scrollLeft=0;
   window.scrollTo(0,0);
   updateStatus();
   renderPage();
@@ -1654,29 +1763,43 @@ $("backBtn").addEventListener("click",function(){
   saveCurrent().then(function(){
     if(pdfDoc){ try{pdfDoc.destroy();}catch(e){} }
     pdfDoc=null; cur=null;
+    document.body.classList.remove("editing");
+    $("editorView").classList.remove("tools-collapsed");
     $("editorView").hidden=true; $("libraryView").hidden=false;
     loadLibrary();
   });
 });
 
 /* ---------------- page rendering ---------------- */
-function fitScale(){
-  var sc=$("stageScroll");
-  var avail=Math.max(280, sc.clientWidth-28);
-  return avail/pagePt.w;
+function stageAvail(){
+  var sc=$("stageScroll"), cs=window.getComputedStyle(sc);
+  var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  var padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  return { w:Math.max(200,sc.clientWidth-padX), h:Math.max(160,sc.clientHeight-padY) };
+}
+function fitScale(){ return stageAvail().w/pagePt.w; }
+function fitPageZoom(){
+  var a=stageAvail();
+  return Math.min(a.w/pagePt.w,a.h/pagePt.h)/fitScale();
+}
+function syncZoomBtns(){
+  var f=$("zoomFit"), fp=$("zoomFitPage");
+  if(f) f.setAttribute("aria-pressed",fitMode==="width"?"true":"false");
+  if(fp) fp.setAttribute("aria-pressed",fitMode==="page"?"true":"false");
 }
 function layoutStage(){
   var scale=fitScale()*zoom;
   cssW=Math.round(pagePt.w*scale); cssH=Math.round(pagePt.h*scale);
   var stage=$("stage");
   stage.style.width=cssW+"px"; stage.style.height=cssH+"px";
-  var fits=cssW<=$("stageScroll").clientWidth-28;
+  var fits=cssW<=stageAvail().w+1;
   stage.style.marginLeft=fits?"auto":"0";
   stage.style.marginRight=fits?"auto":"0";
   ["pdfCanvas","annCanvas"].forEach(function(id){
     var c=$(id); c.style.width=cssW+"px"; c.style.height=cssH+"px";
   });
-  $("zoomVal").textContent=Math.round(zoom*100)+"%";
+  $("zoomVal").textContent=fitMode==="width"?t("fitWidth"):Math.round(zoom*100)+"%";
+  syncZoomBtns();
   updateStatus();
 }
 function renderPage(){
@@ -1743,29 +1866,56 @@ document.addEventListener("keydown",function(e){
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){ e.preventDefault(); $("undoBtn").click(); }
   else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.key.toLowerCase()==="z"&&e.shiftKey))){ e.preventDefault(); $("redoBtn").click(); }
 });
-var resizeTimer=null;
-window.addEventListener("resize",function(){
-  if($("editorView").hidden||!pdfDoc) return;
+var resizeTimer=null,lastWinW=window.innerWidth;
+function scheduleRefit(){
   clearTimeout(resizeTimer);
-  resizeTimer=setTimeout(renderPage,220);
+  resizeTimer=setTimeout(function(){
+    if($("editorView").hidden||!pdfDoc) return;
+    if(fitMode==="page") zoom=fitPageZoom();
+    if(fitMode==="width") zoom=1;
+    renderPage();
+  },180);
+}
+window.addEventListener("resize",function(){
+  syncHeaderH();
+  if($("editorView").hidden||!pdfDoc) return;
+  var widthChanged=window.innerWidth!==lastWinW;
+  lastWinW=window.innerWidth;
+  /* ignore height-only changes (phone URL bar) unless whole-page fit needs them */
+  if(widthChanged||fitMode==="page") scheduleRefit();
+});
+window.addEventListener("orientationchange",function(){ setTimeout(scheduleRefit,250); });
+if(window.ResizeObserver){
+  new ResizeObserver(function(){
+    var sc=$("stageScroll");
+    if(!sc||$("editorView").hidden||!pdfDoc) return;
+    var w=sc.clientWidth,h=sc.clientHeight;
+    if(w===lastStageW&&h===lastStageH) return;
+    var widthChanged=w!==lastStageW;
+    lastStageW=w; lastStageH=h;
+    if(widthChanged||fitMode==="page") scheduleRefit();
+  }).observe(document.getElementById("stageScroll"));
+}
+$("toolbarToggle").addEventListener("click",function(){
+  var ev=$("editorView");
+  var collapsed=ev.classList.toggle("tools-collapsed");
+  this.setAttribute("aria-expanded",collapsed?"false":"true");
 });
 
 /* zoom */
-function setZoom(z,center){
-  zoom=Math.min(4,Math.max(0.4,z));
+function setZoom(z,mode){
+  fitMode=mode||"manual";
+  zoom=Math.min(5,Math.max(0.1,z));
   layoutStage(); drawAnnotations();
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(renderPage,160);
 }
 $("zoomIn").addEventListener("click",function(){ setZoom(zoom*1.25); });
 $("zoomOut").addEventListener("click",function(){ setZoom(zoom/1.25); });
-$("zoomFit").addEventListener("click",function(){ setZoom(1); $("stageScroll").scrollLeft=0; });
+$("zoomFit").addEventListener("click",function(){ setZoom(1,"width"); $("stageScroll").scrollLeft=0; });
 $("zoomFitPage").addEventListener("click",function(){
   var sc=$("stageScroll");
-  var availH=Math.max(280,sc.clientHeight-28), availW=Math.max(280,sc.clientWidth-28);
-  var fitW=availW/pagePt.w;
-  var z=Math.min(availW/pagePt.w, availH/pagePt.h)/fitW;
-  setZoom(z); sc.scrollLeft=0; sc.scrollTop=0;
+  setZoom(fitPageZoom(),"page"); sc.scrollLeft=0; sc.scrollTop=0;
 });
 $("nightBtn").addEventListener("click",function(){
   readMode = readMode==="normal" ? "night" : readMode==="night" ? "sepia" : "normal";
